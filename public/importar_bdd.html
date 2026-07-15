@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Herramientas de Migración</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f5f5f5; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; }
+        h1, h2 { margin: 20px 0 15px; color: #333; }
+        h1 { border-bottom: 2px solid #0066cc; padding-bottom: 10px; }
+        h2 { color: #555; font-size: 18px; margin-top: 25px; margin-bottom: 20px; }
+        section { background: white; padding: 20px; margin-bottom: 20px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        label { display: block; font-weight: bold; margin: 0 0 6px 0; color: #333; font-size: 14px; }
+        input, select, textarea { width: 100%; padding: 8px; margin-bottom: 12px; border: 1px solid #ddd; border-radius: 3px; font-family: inherit; font-size: 14px; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: #0066cc; box-shadow: 0 0 3px rgba(0,102,204,0.3); }
+        button { background: #0066cc; color: white; padding: 10px 20px; border: none; border-radius: 3px; cursor: pointer; font-size: 14px; font-weight: bold; margin-top: 10px; }
+        button:hover { background: #0052a3; }
+        .small { font-size: 12px; color: #666; margin: -10px 0 12px 0; display: block; }
+        .two-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 12px; }
+        .two-cols > div { display: flex; flex-direction: column; }
+        .two-cols label { margin-bottom: 6px; }
+        .two-cols input, .two-cols select { margin-bottom: 0; }
+        @media (max-width: 600px) { .two-cols { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Herramientas de Migración</h1>
+
+        <!-- TOKEN GLOBAL -->
+        <section>
+            <label for="tokenGlobal">Token:</label>
+            <input type="password" id="tokenGlobal" placeholder="Ingrese el token" value="quesucede">
+        </section>
+
+        <!-- SECCIÓN: EXPORTAR BD -->
+        <section>
+            <h2>1. Exportar Base de Datos</h2>
+            <form id="formExportar" method="GET" action="../backend/API/exportar_bd.php" target="_blank">
+                <input type="hidden" name="token" id="tokenExportar">
+                
+                <button type="submit">Descargar Exportación JSON</button>
+                <p class="small">Se descargará un archivo JSON con toda la base de datos</p>
+            </form>
+        </section>
+
+        <!-- SECCIÓN: IMPORTAR BD -->
+        <section>
+            <h2>2. Importar Base de Datos</h2>
+            <form id="formImportar" method="POST" action="../backend/API/importar_bdd.php" enctype="multipart/form-data">
+                <input type="hidden" name="token" id="tokenImportar">
+
+                <label for="backupFile">Archivo JSON:</label>
+                <input type="file" id="backupFile" name="backup" accept=".json" required>
+
+                <label for="dbDestino">Base de datos destino:</label>
+                <input type="text" id="dbDestino" name="base_datos_destino" placeholder="Ej: formulario_cvv" pattern="[a-zA-Z0-9_]+" required>
+                <p class="small">Solo letras, números y guion bajo</p>
+
+                <label for="modo">Modo:</label>
+                <select id="modo" name="modo">
+                    <option value="completo">Completo (borra e importa todo)</option>
+                    <option value="incremental">Incremental (solo nuevos)</option>
+                </select>
+
+                <button type="submit">Importar Base de Datos</button>
+            </form>
+        </section>
+
+        <!-- SECCIÓN: DESCARGAR DOCUMENTOS -->
+        <section>
+            <h2>3. Descargar Documentos (ZIP)</h2>
+            <form id="formDescargar" method="GET" action="../backend/API/descargar_todo.php" target="_blank">
+                <input type="hidden" name="token" id="tokenDescargar">
+
+                <div class="two-cols">
+                    <div>
+                        <label for="categoria">Categoría:</label>
+                        <select id="categoria" name="cat_id">
+                            <option value="">Todas</option>
+                            <option value="1">CV</option>
+                            <option value="2">Cursos</option>
+                            <option value="3">Otros</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="desdeId">Desde ID (opcional):</label>
+                        <input type="number" id="desdeId" name="desde_id" min="0" placeholder="Ej: 100">
+                    </div>
+                </div>
+
+                <label for="nombreZip">Nombre del ZIP:</label>
+                <input type="text" id="nombreZip" name="nombre_zip" value="backup_documentos" placeholder="backup_documentos">
+
+                <button type="submit">Descargar Documentos</button>
+            </form>
+        </section>
+
+        <!-- SECCIÓN: DESCARGAR POR RANGO -->
+        <section>
+            <h2>4. Descargar por Rango de IDs</h2>
+            <form id="formRango" method="GET" action="../backend/API/descargar_rango.php" target="_blank">
+                <div class="two-cols">
+                    <div>
+                        <label for="docDesde">Desde ID:</label>
+                        <input type="number" id="docDesde" name="doc_desde" min="1" required>
+                    </div>
+                    <div>
+                        <label for="docHasta">Hasta ID:</label>
+                        <input type="number" id="docHasta" name="doc_hasta" min="1" required>
+                    </div>
+                </div>
+
+                <label for="nombreZipRango">Nombre del ZIP:</label>
+                <input type="text" id="nombreZipRango" name="nombre_zip" value="documentos" placeholder="documentos">
+
+                <button type="submit">Descargar Rango</button>
+                <p class="small">Máximo 200 documentos por solicitud</p>
+            </form>
+        </section>
+    </div>
+
+    <script>
+        // Copiar token global a todos los formularios
+        document.addEventListener('DOMContentLoaded', function() {
+            const tokenInput = document.getElementById('tokenGlobal');
+            
+            function updateTokens() {
+                const token = tokenInput.value;
+                document.getElementById('tokenExportar').value = token;
+                document.getElementById('tokenImportar').value = token;
+                document.getElementById('tokenDescargar').value = token;
+            }
+
+            updateTokens();
+            tokenInput.addEventListener('input', updateTokens);
+
+            // Confirmación para importación completa
+            document.getElementById('formImportar').addEventListener('submit', function(e) {
+                const modo = document.querySelector('#formImportar select[name="modo"]').value;
+                if (modo === 'completo') {
+                    const bd = document.querySelector('#formImportar input[name="base_datos_destino"]').value;
+                    if (!confirm(`ADVERTENCIA:\nSe borrará TODA la base de datos "${bd}" y se importarán todos los datos.\n\n¿Desea continuar?`)) {
+                        e.preventDefault();
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

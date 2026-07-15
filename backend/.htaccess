@@ -1,0 +1,138 @@
+# ============================================
+# Formulario 1 - API Backend Configuration
+# ============================================
+
+# ============================================
+# Apache Module Requirements
+# ============================================
+<IfModule !mod_rewrite.c>
+    # If mod_rewrite is not available, show error
+    Error "mod_rewrite is required but not enabled"
+</IfModule>
+
+# ============================================
+# General Security Headers
+# ============================================
+<IfModule mod_headers.c>
+    # Prevent directories from being listed
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    
+    # UTF-8 Encoding for JSON responses
+    Header set Content-Type "application/json; charset=utf-8"
+    Header set Charset "utf-8"
+</IfModule>
+
+# ============================================
+# CORS Headers Configuration
+# ============================================
+<IfModule mod_headers.c>
+    # Allow requests from any origin
+    Header set Access-Control-Allow-Origin "*"
+    Header set Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS, PATCH"
+    Header set Access-Control-Allow-Headers "Content-Type, Authorization, X-Requested-With, Accept, Origin"
+    Header set Access-Control-Max-Age "86400"
+    
+    # Allow credentials if needed (uncomment if required)
+    # Header set Access-Control-Allow-Credentials "true"
+</IfModule>
+
+# ============================================
+# URL Rewriting Configuration
+# ============================================
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # Set base directory for rewrites
+    RewriteBase /formulario_1/backend/
+    
+    # Skip rewriting for existing files
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+    
+    # Route all API requests through routes folder
+    # GET /api/persona → routes/persona.php
+    # GET /api/data?action=regiones → routes/data.php?action=regiones
+    RewriteRule ^api/([a-zA-Z_]+)/?$ routes/$1.php [QSA,L]
+    
+    # Route with numeric ID parameter
+    # GET /api/persona/1 → routes/persona.php?id=1
+    RewriteRule ^api/([a-zA-Z_]+)/([0-9]+)/?$ routes/$1.php?id=$2 [QSA,L]
+</IfModule>
+
+# ============================================
+# Content Compression
+# ============================================
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE application/json
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/plain
+    AddOutputFilterByType DEFLATE text/xml
+    AddOutputFilterByType DEFLATE application/xml
+</IfModule>
+
+# ============================================
+# Browser Caching
+# ============================================
+<IfModule mod_expires.c>
+    ExpiresActive On
+    
+    # Images
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    
+    # CSS/JavaScript
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    
+    # API responses (no cache by default)
+    ExpiresByType application/json "access plus 0 seconds"
+    ExpiresByType application/xml "access plus 0 seconds"
+</IfModule>
+
+# ============================================
+# Directory Protection
+# ============================================
+# Deny direct access to sensitive directories
+<FilesMatch "\.env$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>
+
+# Deny access to .php files in root & config
+<FilesMatch "^config|^Config">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>
+
+# ============================================
+# Error Handling & Logging
+# ============================================
+# Custom error pages (optional)
+# ErrorDocument 404 /api/error?code=404
+# ErrorDocument 500 /api/error?code=500
+
+# Error Logging (uncomment to enable)
+# LogLevel warn rewrite:trace5
+# ErrorLog logs/backend-error.log
+# CustomLog logs/backend-access.log combined
+
+# ============================================
+# PHP Configuration
+# ============================================
+<IfModule mod_php.c>
+    # Set PHP directives
+    php_flag display_errors off
+    php_flag log_errors on
+    php_value max_upload_size 20M
+    php_value post_max_size 20M
+    php_value memory_limit 128M
+    php_value max_execution_time 300
+</IfModule>

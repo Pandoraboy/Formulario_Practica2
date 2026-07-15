@@ -1,0 +1,2602 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>¡Trabaja con nosotros! - Sistema de Postulación</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    .file-loaded {
+      border-color: #28a745 !important;
+      background-color: #f0fff4 !important;
+      border-width: 2px !important;
+      position: relative;
+    }
+
+    .file-loaded::after {
+      content: "✓";
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.5rem;
+      color: #28a745;
+      font-weight: bold;
+      pointer-events: none;
+    }
+
+    .file-input-success {
+      border-color: #28a745 !important;
+      background-color: #f0fff4 !important;
+    }
+    
+    .file-input-success::file-selector-button {
+      background-color: #28a745 !important;
+      color: white !important;
+      border-color: #28a745 !important;
+    }
+
+    .file-input-error {
+      border-color: #dc3545 !important;
+      background-color: #fff5f5 !important;
+    }
+
+    .file-input-error::file-selector-button {
+      background-color: #dc3545 !important;
+      color: white !important;
+      border-color: #dc3545 !important;
+    }
+
+    .form-control::file-selector-button {
+      cursor: pointer;
+      padding: 0.375rem 0.75rem;
+      margin: -0.375rem -0.75rem -0.375rem -0.75rem;
+      margin-inline-end: 0.75rem;
+      color: #212529;
+      background-color: #e9ecef;
+      pointer-events: none;
+      border-color: inherit;
+      border-width: 0;
+      border-inline-end-width: 1px;
+      border-style: solid;
+      transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    }
+
+    .form-control:hover::file-selector-button {
+      background-color: #e2e6eb;
+    }
+
+    .file-status {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 38px;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.25rem;
+      font-size: 0.9rem;
+      border: 1px solid transparent;
+      transition: all 0.2s ease-in-out;
+    }
+
+    .file-status.success {
+      color: #155724;
+      background-color: #d4edda;
+      border-color: #c3e6cb;
+    }
+
+    .file-status.success::before {
+      content: "✓";
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+
+    .file-status.error {
+      color: #721c24;
+      background-color: #f8d7da;
+      border-color: #f5c6cb;
+    }
+
+    .file-status.error::before {
+      content: "✗";
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+
+    .file-input-wrapper {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .file-input-wrapper .form-control {
+      flex: 1;
+    }
+
+    .cursos-container {
+      min-height: 200px;
+    }
+
+    .curso-card {
+      border-left: 4px solid #007bff;
+      transition: all 0.3s ease-in-out;
+      border-top: 0;
+      border-right: 0;
+      border-bottom: 0;
+    }
+
+    .curso-card:hover {
+      border-left-color: #0056b3;
+      box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+      transform: translateY(-2px);
+    }
+
+    .curso-card .card-body {
+      padding: 1rem;
+    }
+
+    .curso-card .card-title {
+      color: #212529;
+      font-size: 0.95rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .curso-card .badge {
+      font-size: 0.75rem;
+      padding: 0.35rem 0.6rem;
+    }
+
+    #buscarCursos {
+      border-radius: 0.5rem;
+      font-size: 0.95rem;
+    }
+
+    #buscarCursos:focus {
+      border-color: #80bdff;
+      box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+
+    .modal-header {
+      border-bottom: 1px solid #e9ecef;
+    }
+
+    .modal-xl {
+      max-width: 1000px;
+    }
+
+    #totalCursos {
+      font-size: 1.75rem;
+    }
+
+    .btn-outline-danger:hover {
+      background-color: #dc3545;
+      border-color: #dc3545;
+    }
+
+    .modal-header {
+      flex-wrap: wrap;
+    }
+
+    .modal-title {
+      font-size: 1.25rem;
+    }
+
+    .curso-card {
+      transition: all 0.3s ease;
+      border-radius: 0.5rem;
+    }
+
+    .curso-card:hover {
+      box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+      transform: translateY(-2px);
+    }
+
+    .capitalizar {
+      text-transform: capitalize;
+    }
+
+    @media (max-width: 576px) {
+      .modal-dialog {
+        margin: 0.5rem;
+      }
+      .modal-body {
+        padding: 1rem;
+      }
+      .card-body {
+        padding: 1rem !important;
+      }
+      .btn-sm {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.875rem;
+      }
+      .badge {
+        font-size: 0.75rem;
+      }
+      .flex-sm-row {
+        flex-direction: column !important;
+      }
+      .d-none.d-sm-inline {
+        display: none !important;
+      }
+    }
+
+    @media (min-width: 577px) and (max-width: 991px) {
+      .modal-xl {
+        max-width: 95vw;
+      }
+    }
+
+    @media (min-width: 992px) {
+      .modal-xl {
+        max-width: 1000px;
+      }
+    }
+
+    .text-break {
+      word-break: break-word;
+      overflow-wrap: break-word;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container py-5">
+  
+  <div class="position-relative mb-5" style="height: 255px;">
+    
+    <img src="assets/img/logo.png" 
+         width="225" height="225"
+         class="rounded float-start" alt="Logo de la empresa" />
+
+    <h1 class="text-center m-0 position-absolute top-50 start-50 translate-middle">
+      ¡Trabaja con nosotros!
+    </h1>
+
+  </div>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      
+      <form id="registroForm" class="needs-validation" novalidate>
+
+    <h4>Identificación</h4>
+
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        <label class="form-label">RUT <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" id="rut" name="rut" required placeholder="12.345.678-5" maxlength="12">
+        <div class="invalid-feedback" id="rutFeedback">RUT inválido.</div>
+        <small id="rutStatus" class="d-block mt-2"></small>
+      </div>
+    </div>
+
+    <h4 class="mt-4">Datos Personales</h4>
+
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Nombre</label>
+        <input type="text" class="form-control capitalizar" id="nombre" required minlength="3" placeholder="Nombre">
+        <div class="invalid-feedback">El nombre debe contener solo letras, espacios y acentos (mínimo 3 caracteres).</div>
+      </div>
+
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Apellido Paterno</label>
+        <input type="text" class="form-control capitalizar" id="apellido_p" required minlength="3">
+        <div class="invalid-feedback">El apellido paterno debe contener solo letras, espacios y acentos (mínimo 3 caracteres).</div>
+      </div>
+
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Apellido Materno</label>
+        <input type="text" class="form-control capitalizar" id="apellido_m" required minlength="3">
+        <div class="invalid-feedback">El apellido materno debe contener solo letras, espacios y acentos (mínimo 3 caracteres).</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Fecha Nacimiento <span class="text-danger">*</span></label>
+        <input type="date" class="form-control" id="fecha_nac" required>
+        <div class="invalid-feedback">Debes ser mayor de 18 años para enviar este formulario.</div>
+      </div>
+
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Sexo</label>
+        <select id="sexo" class="form-select" required>
+          <option value="">Seleccione...</option>
+          <option value="M">Masculino</option>
+          <option value="F">Femenino</option>
+          <option value="N">Prefiero no decirlo</option>
+        </select>
+        <div class="invalid-feedback">Seleccione un sexo.</div>
+      </div>
+
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Nacionalidad</label>
+        <input type="text" class="form-control capitalizar" id="nacionalidad" required placeholder="Chilena">
+        <div class="invalid-feedback">Ingrese su nacionalidad.</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Correo</label>
+        <input type="email" class="form-control" id="correo" required>
+        <div class="invalid-feedback">El email debe ser válido (máximo 100 caracteres) y contener un @ con dominio válido.</div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Teléfono (opcional)</label>
+        <input type="tel" class="form-control" id="telefono">
+        <div class="invalid-feedback">El teléfono debe ser válido: +569XXXXXXXX, +562XXXXXXX, +563XXXXXXX o sin código (9XXXXXXXX).</div>
+      </div>
+    </div>
+
+    <fieldset class="border p-3 mb-3">
+      <legend>Ubicación</legend>
+
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <label class="form-label">Región <span class="text-danger">*</span></label>
+          <select id="regionSelect" class="form-select" required>
+            <option value="">Seleccione región...</option>
+          </select>
+          <div class="invalid-feedback">Debe seleccionar una región de la lista.</div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+          <label class="form-label">Provincia <span class="text-danger">*</span></label>
+          <select id="provinciaSelect" class="form-select" required disabled>
+            <option value="">Seleccione...</option>
+          </select>
+          <div class="invalid-feedback">Debe seleccionar una provincia de su región.</div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+          <label class="form-label">Comuna <span class="text-danger">*</span></label>
+          <select id="comunaSelect" class="form-select" required disabled>
+            <option value="">Seleccione...</option>
+          </select>
+          <div class="invalid-feedback">Debe seleccionar una comuna de su provincia.</div>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Dirección <span class="text-danger">*</span></label>
+        <input type="text" id="direccion" name="direccion" class="form-control capitalizar" required 
+          placeholder="Ej: Avda. Los Carrera 1608, Depto. 56" maxlength="100">
+        <div class="invalid-feedback">La dirección debe tener entre 5 y 100 caracteres (números, letras, espacios y caracteres especiales: . , # ° -).</div>
+      </div>
+    </fieldset>
+
+    <fieldset class="border p-3 mb-3">
+      <legend>Formación y Experiencia</legend>
+
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <label class="form-label">Nivel Educacional <span class="text-danger">*</span></label>
+          <select id="nivel_eid" class="form-select" required>
+            <option value="">Cargando...</option>
+          </select>
+          <div class="invalid-feedback">Debe seleccionar su nivel educacional de la lista.</div>
+        </div>
+
+        <div class="mb-3">
+        <label class="form-label">Certificado de Título <span class="text-danger">*</span></label>
+        <div class="file-input-wrapper">
+          <input type="file" id="cert" class="form-control" accept="application/pdf,image/jpeg,image/png,image/gif,image/webp,image/bmp" required>
+          <div id="certStatus" class="file-status" style="display: none;"></div>
+        </div>
+        <div class="mt-2">
+          <button type="button" class="btn btn-sm btn-outline-secondary" id="btnLimpiarCert">Limpiar</button>
+        </div>
+        <small id="certNombre" class="text-muted"></small>
+        <div class="invalid-feedback" id="certFeedback">El certificado debe ser PDF o imagen (JPG, PNG, WebP, BMP) de máximo 20MB.</div>
+      </div>
+
+        <div class="col-md-4 mb-3">
+          <label class="form-label">Profesión <span class="text-danger">*</span></label>
+          <select id="profesionid" class="form-select" required>
+            <option value="">Cargando...</option>
+          </select>
+          <div class="invalid-feedback">Debe seleccionar su profesión de la lista.</div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+          <label class="form-label">Año de Egreso <span class="text-danger">*</span></label>
+          <input type="number" id="ano_egreso" class="form-control" placeholder="2020" required min="1950" max="2026" inputmode="numeric">
+          <small class="form-text text-muted">Ej: 26 (2026) o 99 (1999) o 2015.</small>
+          <div class="invalid-feedback" id="anoEgresoFeedback">Ingrese un año válido.</div>
+        </div>
+      </div>
+
+    </fieldset>
+
+    <fieldset class="border p-3 mb-3">
+      <legend>Cursos y Certificaciones</legend>
+      
+      <div id="contenedorCursos"></div>
+      
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-success" id="btnAgregarCurso" style="display: none;">
+          <i class="bi bi-plus-circle"></i> Agregar Curso
+        </button>
+        <button type="button" class="btn btn-info" id="btnVerCursosPrevios" style="display: none;" data-bs-toggle="modal" data-bs-target="#modalCursosPrevios">
+          <i class="bi bi-history"></i> Ver Cursos Anteriores
+        </button>
+      </div>
+    </fieldset>
+
+    <fieldset class="border p-3 mb-3">
+      <legend>Archivos y Disponibilidad</legend>
+
+      <div class="mb-3">
+        <label class="form-label">CV (PDF o Imagen) <span class="text-danger">*</span></label>
+        <div class="file-input-wrapper">
+          <input type="file" id="cv" class="form-control" accept="application/pdf,image/jpeg,image/png,image/gif,image/webp,image/bmp" required>
+          <div id="cvStatus" class="file-status" style="display: none;"></div>
+        </div>
+        <div class="mt-2">
+          <button type="button" class="btn btn-sm btn-outline-secondary" id="btnLimpiarCv">Limpiar</button>
+        </div>
+        <small id="cvNombre" class="text-muted"></small>
+        <div class="invalid-feedback" id="cvFeedback">El CV debe ser PDF o imagen (JPG, PNG, GIF, WebP, BMP) de máximo 20MB.</div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Otros archivos (opcional)</label>
+        <div class="file-input-wrapper">
+          <input type="file" id="otrosArchivos" class="form-control" multiple accept="application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png,image/gif,image/webp,image/bmp,.xls,.xlsx">
+          <div id="otrosStatus" class="file-status" style="display: none;"></div>
+        </div>
+        <div class="mt-2">
+          <button type="button" class="btn btn-sm btn-outline-secondary" id="btnLimpiarOtros">Limpiar</button>
+        </div>
+        <small id="otrosNombres" class="text-muted">Formatos aceptados: PDF, XLS, XLSX, JPG, PNG, WebP, BMP (máximo 20MB cada archivo)</small>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Disponibilidad <span class="text-danger">*</span></label>
+        <select id="disponibilidad" class="form-select" required>
+          <option value="">Seleccione...</option>
+          <option value="inmediata">Disponibilidad Inmediata</option>
+          <option value="part-time">Part-time</option>
+          <option value="full-time">Full-time</option>
+          <option value="por_horas">Por Horas</option>
+          <option value="no_disponible">No Disponible</option>
+        </select>
+        <div class="invalid-feedback">Debe seleccionar una opción de disponibilidad.</div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Horario <span class="text-danger">*</span></label>
+        <select id="Horario" class="form-select" required>
+          <option value="">Seleccione...</option>
+          <option value="diurno">Diurno (08:00 am - 17:00 pm)</option>
+          <option value="c_turno">Cuarto de turno</option>
+          <option value="nocturno">Nocturno</option>
+        </select>
+        <div class="invalid-feedback">Debe seleccionar una opción de Horario.</div>
+      </div>
+
+    </fieldset>
+
+    <button type="submit" class="btn btn-primary btn-lg">Enviar</button>
+  </form>
+
+    <div id="resultado"></div>
+
+    </div>
+  </div>
+
+<div class="modal fade" id="modalCursosPrevios" tabindex="-1" aria-labelledby="modalCursosLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header bg-light">
+        <div class="w-100">
+          <h5 class="modal-title" id="modalCursosLabel">
+            <i class="bi bi-file-earmark-pdf"></i> Cursos de Postulaciones Anteriores
+          </h5>
+          <p class="small text-muted mt-1 mb-0">Visualiza y gestiona tus certificados anteriores</p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      
+      <div class="modal-body">
+        <div class="row mb-4 g-2">
+          <div class="col-12 col-sm-auto">
+            <div class="card border-0 bg-primary bg-opacity-10 h-100">
+              <div class="card-body text-center py-3 px-4">
+                <h6 class="card-title text-muted mb-2">Total de Cursos</h6>
+                <h3 class="text-primary fw-bold mb-0" id="totalCursos">0</h3>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-sm">
+            <div class="card border-0 bg-info bg-opacity-10 h-100">
+              <div class="card-body">
+                <h6 class="card-title text-muted mb-2"><i class="bi bi-search"></i> Buscar Cursos</h6>
+                <input type="text" class="form-control form-control-sm" id="buscarCursos" 
+                  placeholder="Nombre del curso..." autocomplete="off">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="listaCursosPrevios" class="cursos-container">
+          <div class="text-center text-muted">
+            <p><i class="bi bi-inbox"></i></p>
+            <p>Abre el modal después de seleccionar un RUT para ver los cursos previos</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="modal-footer bg-light">
+        <button type="button" class="btn btn-outline-primary btn-sm" id="btnDescargarTodos" 
+          style="display: none;" title="Descarga todos los certificados en un ZIP">
+          <i class="bi bi-download"></i> Descargar Todos
+        </button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+let ubicacion = {};
+let personaidActual = null;
+let documentosPrevios = {
+  cvDocumentoid: null,
+  otrosDocumentoids: []
+};
+
+function generarCursoHTML(indice = 0) {
+  const hoy = new Date().toISOString().split('T')[0]; // computed at call time
+  return `
+    <div class="mb-3 p-3 border rounded curso-item" style="background-color: #f8f9fa; border-left: 4px solid #007bff;">
+      <input type="hidden" class="curso-indice" value="${indice}">
+      
+      <div class="row">
+        <div class="col-md-6 mb-2">
+          <label class="form-label">Nombre del Curso <span class="text-danger">*</span></label>
+          <input type="text" class="form-control curso-nombre" placeholder="Ej: Excel Avanzado">
+          <div class="invalid-feedback">El nombre del curso debe tener mínimo 3 caracteres.</div>
+        </div>
+        
+        <div class="col-md-3 mb-2">
+          <label class="form-label">Horas <span class="text-danger">*</span></label>
+          <input type="number" class="form-control curso-horas" placeholder="Ej: 40" min="1" max="1000" inputmode="numeric">
+          <small class="form-text text-muted">De 1 a 1000 horas</small>
+          <div class="invalid-feedback">Las horas deben estar entre 1 y 1000.</div>
+        </div>
+        
+        <div class="col-md-3 mb-2">
+          <label class="form-label">Fecha <span class="text-danger">*</span></label>
+          <input type="date" class="form-control curso-fecha" max="${hoy}">
+          <div class="invalid-feedback">La fecha debe ser válida y no mayor a hoy.</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-12 mb-2">
+          <label class="form-label">Certificado (PDF o Imagen) <span class="text-danger">*</span></label>
+          <div class="file-input-wrapper">
+            <input type="file" class="form-control curso-archivo" accept="application/pdf,image/jpeg,image/png,image/gif,image/webp,image/bmp">
+            <div class="file-status" style="display: none;"></div>
+          </div>
+          <div class="mt-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary btn-limpiar-certificado">Limpiar archivo</button>
+          </div>
+          <div class="invalid-feedback">El certificado debe ser PDF o imagen (JPG, PNG, GIF, WebP, BMP) de máximo 20MB.</div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 mt-3 justify-content-end">
+        <button type="button" class="btn btn-danger btn-sm btn-eliminar-curso" style="display: none;">
+          <i class="bi bi-trash3"></i> Eliminar
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function cleanRut(r) {
+  return r.replace(/[^0-9kK]/g, '').toUpperCase();
+}
+
+function dvCalc(n) {
+  let M = 0, S = 1;
+  for (; n; n = Math.floor(n / 10)) {
+    S = (S + n % 10 * (9 - M++ % 6)) % 11;
+  }
+  return S ? String(S - 1) : 'K';
+}
+
+function formatRut(rut) {
+  let clean = cleanRut(rut);
+  clean = clean.slice(0, 9);
+  if (clean.length <= 1) return clean;
+
+  const body = clean.slice(0, -1);
+  const dv = clean.slice(-1);
+
+  let reversed = body.split('').reverse().join('');
+  let withDots = '';
+
+  for (let i = 0; i < reversed.length; i++) {
+    if (i !== 0 && i % 3 === 0) withDots = '.' + withDots;
+    withDots = reversed[i] + withDots;
+  }
+
+  return withDots + '-' + dv;
+}
+
+function validarRutCompleto(r) {
+  let c = cleanRut(r);
+  if (c.length < 8) return false;
+
+  let num = parseInt(c.slice(0, -1), 10);
+  let dv = c.slice(-1);
+
+  if (isNaN(num)) return false;
+
+  return dvCalc(num) === dv;
+}
+
+function mostrarError(mensaje, campoId) {
+  $('#resultado').html(
+    '<div class="alert alert-danger alert-dismissible fade show" role="alert">' +
+    '<strong>Error:</strong> ' + mensaje +
+    '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>' +
+    '</div>'
+  );
+  
+  $('html, body').animate({ scrollTop: $('#resultado').offset().top - 100 }, 500);
+  
+  if (campoId) {
+    setTimeout(() => {
+      const campo = $(`#${campoId}`)[0];
+      campo.focus();
+      campo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 100);
+  }
+}
+
+function validarNombre(nombre) {
+  const regex = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{3,100}$/;
+  return regex.test(nombre.trim());
+}
+
+function validarEmailMejorado(email) {
+  const regex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+  return regex.test(email) && email.length <= 100;
+}
+
+function validarDireccion(direccion) {
+  if (direccion === '0' || direccion === '' || !direccion) {
+    return false;
+  }
+  const regex = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s.,#°-]{5,100}$/;
+  return regex.test(direccion.trim());
+}
+
+function validarAnoEgreso(anoEgreso, fechaNacimientoISO) {
+  const anoNac = new Date(fechaNacimientoISO + 'T00:00:00Z').getFullYear();
+  return parseInt(anoEgreso) >= (anoNac + 18);
+}
+
+
+$(function() {
+
+  const API_BASE = 'http://localhost:8080/formulario_1/backend/routes';
+  const API_DOWNLOAD = 'http://localhost:8080/formulario_1/backend/API/descargar.php';
+
+  const hoyISO = new Date().toISOString().split('T')[0];
+  $('#fecha_nac').attr('max', hoyISO);
+
+  const generateCSRFToken = () => {
+    return 'csrf_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now();
+  };
+  const csrfToken = generateCSRFToken();
+  sessionStorage.setItem('csrfToken', csrfToken);
+
+  let submitAttempts = parseInt(sessionStorage.getItem('submitAttempts') || '0');
+  const MAX_ATTEMPTS = 5;
+  const ATTEMPT_RESET_TIME = 3 * 60 * 1000;
+  const lastAttemptTime = parseInt(sessionStorage.getItem('lastAttemptTime') || '0');
+  
+  if (Date.now() - lastAttemptTime > ATTEMPT_RESET_TIME) {
+    submitAttempts = 0;
+    sessionStorage.removeItem('submitAttempts');
+    sessionStorage.removeItem('lastAttemptTime');
+  }
+
+  let isSubmitting = false;
+
+  function cargarRegiones() {
+    $.getJSON(`${API_BASE}/region.php`, function(response) {
+      if (response.status === 'success' && response.data) {
+        $('#regionSelect').empty().append('<option value="">Seleccione región...</option>');
+        response.data.forEach(r => {
+          $('#regionSelect').append(`<option value="${r.regionid}">${r.nombre}</option>`);
+        });
+        $('#regionSelect').prop('disabled', false);
+      }
+    }).fail(function() {
+      $('#resultado').html(
+        '<div class="alert alert-danger">Error al cargar regiones.</div>'
+      );
+    });
+  }
+
+  function cargarNivelesEducacionales() {
+    $.getJSON(`${API_BASE}/nivelEducacional.php`, function(response) {
+      if (response.status === 'success' && response.data) {
+        $('#nivel_eid').empty().append('<option value="">Seleccione nivel...</option>');
+        response.data.forEach(nivel => {
+          $('#nivel_eid').append(`<option value="${nivel.nivel_eid}">${nivel.nombre}</option>`);
+        });
+      }
+    }).fail(function() {
+      console.error('Error al cargar niveles educacionales');
+      $('#nivel_eid').html('<option value="">Error al cargar</option>');
+    });
+  }
+
+  function cargarProfesiones(nivel_eid = null, onComplete = null) {
+    let url = `${API_BASE}/profesion.php`;
+    if (nivel_eid) {
+      url += `?nivel_eid=${nivel_eid}`;
+    }
+    
+    $.getJSON(url, function(response) {
+      if (response.status === 'success' && response.data) {
+        $('#profesionid').empty().append('<option value="">Seleccione profesión...</option>');
+        response.data.forEach(prof => {
+          $('#profesionid').append(`<option value="${prof.profesionid}">${prof.nombre}</option>`);
+        });
+        $('#profesionid').removeClass('is-invalid');
+      }
+      if (onComplete) onComplete();
+    }).fail(function() {
+      console.error('Error al cargar profesiones');
+      $('#profesionid').html('<option value="">Error al cargar</option>');
+      if (onComplete) onComplete();
+    });
+  }
+
+  let cursosActuales = [];
+
+  function cargarCursosPrevios(personaid) {
+    if (!personaid) {
+      $('#listaCursosPrevios').html(
+        '<div class="alert alert-warning"><i class="bi bi-exclamation-circle"></i> No se encontró información de cursos.</div>'
+      );
+      return;
+    }
+
+    $('#listaCursosPrevios').html(
+      '<div class="text-center"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Cargando...</span></div></div>'
+    );
+
+    $.ajax({
+      url: `${API_BASE}/documento.php?personaid=${personaid}&cursos=1`,
+      type: 'GET',
+      dataType: 'json',
+      success: function(response) {
+        if (response.status === 'success' && response.data && response.data.length > 0) {
+          cursosActuales = response.data;
+          mostrarCursos(response.data);
+          actualizarEstadisticas(response.data);
+          $('#btnDescargarTodos').show();
+        } else {
+          $('#listaCursosPrevios').html(
+            '<div class="alert alert-info"><i class="bi bi-info-circle"></i> No hay cursos registrados en postulaciones anteriores.</div>'
+          );
+          $('#totalCursos').text('0');
+          $('#btnDescargarTodos').hide();
+        }
+      },
+      error: function() {
+        $('#listaCursosPrevios').html(
+          '<div class="alert alert-danger"><i class="bi bi-x-circle"></i> Error al cargar los cursos. Intenta nuevamente.</div>'
+        );
+        $('#btnDescargarTodos').hide();
+      }
+    });
+  }
+
+  function actualizarEstadisticas(cursos) {
+    $('#totalCursos').text(cursos.length);
+  }
+
+  function mostrarCursos(cursos) {
+    if (!cursos || cursos.length === 0) {
+      $('#listaCursosPrevios').html(
+        '<div class="alert alert-info"><i class="bi bi-info-circle"></i> No hay cursos que mostrar.</div>'
+      );
+      return;
+    }
+
+    let html = '<div class="row g-3">';
+    
+    cursos.forEach((curso, index) => {
+      const fecha = new Date(curso.fecha).toLocaleDateString('es-ES');
+      const agregado = new Date(curso.created_at).toLocaleDateString('es-ES');
+      
+      html += `
+        <div class="col-12 curso-item" data-nombre="${curso.nombre_archivo.toLowerCase()}">
+          <div class="card border-start border-4 border-danger shadow-sm h-100 curso-card">
+            <div class="card-body">
+              <div class="row g-3 align-items-start">
+                <div class="col-12 col-md-7">
+                  <div class="d-flex gap-2 align-items-start">
+                    <i class="bi bi-file-earmark-pdf text-danger mt-1"></i>
+                    <div class="flex-grow-1 min-w-0">
+                      <h6 class="card-title mb-2 text-break">${curso.nombre_original}</h6>
+                      <div class="small text-muted">
+                        <p class="mb-2">
+                          <span class="badge bg-info me-2">${curso.horas}h</span>
+                          <span>${fecha}</span>
+                        </p>
+                        ${curso.nota ? `<p class="mb-0"><i class="bi bi-chat-left-text"></i> ${curso.nota}</p>` : ''}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 col-md-5">
+                  <div class="d-flex gap-2 flex-column flex-sm-row">
+                    <button type="button" class="btn btn-sm btn-primary flex-grow-1 btn-copiar-curso" 
+                      data-documentoid="${curso.documentoid}"
+                      data-nombre="${curso.nombre_original}"
+                      data-horas="${curso.horas}"
+                      data-fecha="${curso.fecha}"
+                      title="Copiar este curso">
+                      <i class="bi bi-clipboard-check"></i> <span class="d-none d-sm-inline">Copiar</span>
+                    </button>
+                    <a href="${API_DOWNLOAD}?doc_id=${curso.documentoid}" class="btn btn-sm btn-outline-danger flex-grow-1" 
+                      title="Descargar certificado">
+                      <i class="bi bi-download"></i> <span class="d-none d-sm-inline">Descargar</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+
+    html += '</div>';
+    $('#listaCursosPrevios').html(html);
+  }
+
+  $(document).on('input', '#buscarCursos', function() {
+    const filtro = $(this).val().toLowerCase();
+    
+    if (!filtro) {
+      mostrarCursos(cursosActuales);
+      return;
+    }
+
+    const cursosFiltrados = cursosActuales.filter(curso => 
+      curso.nombre_original.toLowerCase().includes(filtro) ||
+      (curso.nota && curso.nota.toLowerCase().includes(filtro))
+    );
+    
+    if (cursosFiltrados.length === 0) {
+      $('#listaCursosPrevios').html(
+        '<div class="alert alert-warning"><i class="bi bi-search"></i> No se encontraron cursos con esa búsqueda.</div>'
+      );
+    } else {
+      mostrarCursos(cursosFiltrados);
+    }
+  });
+
+  $(document).on('click', '#btnDescargarTodos', function() {
+    if (cursosActuales.length === 0) {
+      alert('No hay cursos para descargar.');
+      return;
+    }
+    
+    cursosActuales.forEach((curso, index) => {
+      setTimeout(() => {
+        const link = document.createElement('a');
+        link.href = `${API_DOWNLOAD}?doc_id=${curso.documentoid}`;
+        link.click();
+      }, index * 500);
+    });
+  });
+
+  function scrollAlError(elementId) {
+    let $element = $(`#${elementId}`);
+    if ($element.length) {
+      $('html, body').animate({
+        scrollTop: $element.offset().top - 100
+      }, 500);
+      $element.focus();
+    }
+  }
+
+  function validarTelefono(tel) {
+    if (!tel || tel.trim() === '') return true;
+    const formatosValidos = [
+      /^\+569\d{8}$/,
+      /^\+562\d{7}$/,
+      /^\+563\d{7}$/,
+      /^\+56[23]\d{7}$/
+    ];
+    return formatosValidos.some(f => f.test(tel.trim()));
+  }
+
+  $('#telefono').on('blur change', function() {
+    let valor = $(this).val().trim();
+    if (!valor) {
+      $(this).removeClass('is-valid is-invalid');
+      return;
+    }
+    $(this).toggleClass('is-valid', validarTelefono(valor)).toggleClass('is-invalid', !validarTelefono(valor));
+  });
+
+  function aplicarValidador(selector, validador) {
+    $(selector).on('blur change', function() {
+      let valor = $(this).val().trim();
+      if (!valor) {
+        $(this).removeClass('is-valid is-invalid');
+        return;
+      }
+      $(this).toggleClass('is-valid', validador(valor)).toggleClass('is-invalid', !validador(valor));
+    });
+  }
+  
+  aplicarValidador('#nombre, #apellido_p, #apellido_m', validarNombre);
+  aplicarValidador('#correo', validarEmailMejorado);
+  aplicarValidador('#direccion', validarDireccion);
+  
+  $('#sexo').on('change', function() {
+    $(this).toggleClass('is-valid', !!$(this).val()).toggleClass('is-invalid', !$(this).val());
+  });
+  
+  $('#nacionalidad').on('blur change', function() {
+    let v = $(this).val().trim();
+    $(this).toggleClass('is-valid', v.length >= 2).toggleClass('is-invalid', v.length < 2);
+  });
+
+  $('#telefono').on('input', function() {
+    $(this).removeClass('is-invalid');
+
+    let input = $(this).val();
+    let clean = input.replace(/\D/g, '');
+    let formatted = '';
+
+    if (clean.length === 0) {
+      formatted = '';
+    } else if (clean.startsWith('569')) {
+      const numeros = clean.substring(3);
+      if (numeros.length >= 8) {
+        formatted = '+569' + numeros.substring(0, 8);
+      } else if (clean.length >= 4) {
+        formatted = '+569' + numeros;
+      } else {
+        formatted = clean;
+      }
+    } else if (clean.startsWith('56')) {
+      const numeros = clean.substring(2);
+      if (numeros.length === 0) {
+        formatted = clean;
+      } else if (numeros[0] === '9') {
+        const resto = numeros.substring(1);
+        if (resto.length >= 8) {
+          formatted = '+569' + resto.substring(0, 8);
+        } else if (clean.length >= 4) {
+          formatted = '+569' + resto;
+        } else {
+          formatted = clean;
+        }
+      } else if (numeros[0] === '2' || numeros[0] === '3') {
+        if (numeros.length >= 8) {
+          formatted = '+56' + numeros.substring(0, 8);
+        } else if (numeros.length > 0) {
+          formatted = '+56' + numeros;
+        } else {
+          formatted = clean;
+        }
+      } else {
+        formatted = clean;
+      }
+    } else if (clean.startsWith('9')) {
+      const resto = clean.substring(1);
+      if (resto.length >= 8) {
+        formatted = '+569' + resto.substring(0, 8);
+      } else if (clean.length >= 2) {
+        formatted = '+569' + resto;
+      } else {
+        formatted = clean;
+      }
+    } else if (clean.startsWith('2') || clean.startsWith('3')) {
+      if (clean.length >= 8) {
+        formatted = '+56' + clean.substring(0, 8);
+      } else if (clean.length > 0) {
+        formatted = '+56' + clean;
+      } else {
+        formatted = '';
+      }
+    } else {
+      formatted = clean.substring(0, 9);
+    }
+
+    $(this).val(formatted);
+  });
+
+  $(document).on('input', '.curso-horas', function() {
+    let valor = $(this).val();
+    
+    if (valor === '') {
+      $(this).removeClass('is-invalid is-valid');
+      return;
+    }
+    
+    let num = parseInt(valor);
+    
+    if (isNaN(num) || num < 1 || num > 1000) {
+      $(this).addClass('is-invalid').removeClass('is-valid');
+      if (num > 1000) {
+        $(this).val(1000);
+      } else if (num < 1 && num > 0) {
+        $(this).val(1);
+      }
+    } else {
+      $(this).addClass('is-valid').removeClass('is-invalid');
+    }
+  });
+
+  $(document).on('keydown', '.curso-horas', function(e) {
+    let key = e.key;
+    if (!/^\d$/.test(key) && !['Backspace', 'Delete', 'Tab', 'ArrowLeft', 'ArrowRight'].includes(key)) {
+      e.preventDefault();
+    }
+  });
+
+  $('#fecha_nac').on('change blur', function() {
+    let val = $(this).val();
+    if (!val) {
+      $(this).removeClass('is-valid is-invalid');
+      return;
+    }
+
+    let fecha = new Date(val + 'T00:00:00Z');
+    let hoy = new Date();
+
+    if (fecha > hoy) {
+      $(this).addClass('is-invalid').removeClass('is-valid');
+      return;
+    }
+
+    let edad = hoy.getFullYear() - fecha.getFullYear();
+    let mes = hoy.getMonth() - fecha.getMonth();
+    let dia = hoy.getDate() - fecha.getDate();
+    if (mes < 0 || (mes === 0 && dia < 0)) edad--;
+
+    if (edad < 18 || edad > 150) {
+      $(this).addClass('is-invalid').removeClass('is-valid');
+      return;
+    }
+
+    $(this).addClass('is-valid').removeClass('is-invalid');
+  });
+
+  $('#ano_egreso').on('input', function() {
+    let valor = $(this).val().trim();
+    
+    if (!valor || valor === '') {
+      $(this).removeClass('is-valid is-invalid');
+      return;
+    }
+    
+    if (valor.length > 4) {
+      $(this).val(valor.slice(0, 4));
+      return;
+    }
+    
+    let ano = parseInt(valor);
+    let anoActual = new Date().getFullYear();
+    
+    if (isNaN(ano) || ano < 1950 || ano > anoActual) {
+      $(this).addClass('is-invalid').removeClass('is-valid');
+    } else {
+      $(this).addClass('is-valid').removeClass('is-invalid');
+    }
+  });
+
+  $('#ano_egreso').on('blur', function() {
+    let valor = $(this).val().trim();
+    let $feedback = $('#anoEgresoFeedback');
+    
+    if (!valor || valor === '') {
+      $(this).removeClass('is-valid is-invalid');
+      $feedback.text('Ingrese un año válido (1950 en adelante).');
+      return;
+    }
+    
+    let ano = parseInt(valor);
+    let anoActual = new Date().getFullYear();
+    
+    if (valor.length === 2 && ano >= 0 && ano <= 99) {
+      let fechaNacVal = $('#fecha_nac').val().trim();
+      
+      if (fechaNacVal) {
+        let anoNac = new Date(fechaNacVal + 'T00:00:00Z').getFullYear();
+        let anoMinimoEgreso = anoNac + 18;
+        
+        if (2000 + ano >= anoMinimoEgreso && 2000 + ano <= anoActual) {
+          ano = 2000 + ano;
+        } else if (1900 + ano >= anoMinimoEgreso && 1900 + ano <= anoActual) {
+          ano = 1900 + ano;
+        } else {
+          ano = 2000 + ano;
+        }
+      } else {
+        if (ano <= 30) {
+          ano = 2000 + ano;
+        } else {
+          ano = 1900 + ano;
+        }
+      }
+      $(this).val(ano);
+    }
+    
+    ano = parseInt($(this).val());
+    
+    let fechaNacVal = $('#fecha_nac').val().trim();
+    let mensajeError = '';
+    
+    if (isNaN(ano)) {
+      mensajeError = 'El año debe ser un número válido.';
+      $(this).addClass('is-invalid').removeClass('is-valid');
+    } else if (ano < 1950) {
+      mensajeError = 'El año debe ser 1950 o posterior.';
+      $(this).addClass('is-invalid').removeClass('is-valid');
+    } else if (ano > anoActual) {
+      mensajeError = 'El año no puede ser futuro.';
+      $(this).addClass('is-invalid').removeClass('is-valid');
+    } else if (fechaNacVal) {
+      if (!validarAnoEgreso(ano, fechaNacVal)) {
+        mensajeError = 'No puede egresar antes de cumplir 18 años de edad.';
+        $(this).addClass('is-invalid').removeClass('is-valid');
+      } else {
+        $(this).addClass('is-valid').removeClass('is-invalid');
+      }
+    } else {
+      $(this).addClass('is-valid').removeClass('is-invalid');
+    }
+    
+    $feedback.text(mensajeError || 'Ingrese un año válido (1950 en adelante).');
+  });
+
+  $('#ano_egreso').on('keydown', function(e) {
+    let key = e.key;
+    if (!/^\d$/.test(key) && !['Backspace', 'Delete', 'Tab', 'ArrowLeft', 'ArrowRight'].includes(key)) {
+      e.preventDefault();
+    }
+  });
+
+  $(document).on('change blur', '#contenedorCursos .curso-fecha', function() {
+    let val = $(this).val();
+
+    if (!val) {
+      $(this).removeClass('is-valid is-invalid');
+      return;
+    }
+
+    const hoy = new Date().toISOString().split('T')[0];
+    if (val > hoy) {
+      $(this).addClass('is-invalid').removeClass('is-valid');
+      return;
+    }
+
+    $(this).addClass('is-valid').removeClass('is-invalid');
+  });
+
+  cargarRegiones();
+  cargarNivelesEducacionales();
+  cargarProfesiones();
+
+  // Evento para cargar profesiones filtradas según nivel educacional seleccionado
+  $('#nivel_eid').on('change', function() {
+    let nivel_eid = $(this).val();
+    if (nivel_eid) {
+      cargarProfesiones(nivel_eid);
+      // Desbloquear combobox de profesión cuando se selecciona nivel
+      $('#profesionid').prop('disabled', false);
+    } else {
+      cargarProfesiones();
+      // Bloquear combobox de profesión si no hay nivel seleccionado
+      $('#profesionid').prop('disabled', true).val('').html('<option value="">Selecciona nivel primero...</option>');
+    }
+  });
+
+  // Inicialmente bloquear profesión
+  $('#profesionid').prop('disabled', true);
+
+  let rutAnterior = '';
+  let buscandoEnCurso = false;
+  
+  $('#rut').on('input', function() {
+    let val = formatRut($(this).val());
+    $(this).val(val);
+    
+    if (val !== rutAnterior && val) {
+      rutAnterior = val;
+      let $status = $('#rutStatus');
+      
+      if (!validarRutCompleto(val)) {
+        $status.html('<span class="text-danger">RUT inválido</span>').show();
+        limpiarTodosCamposFormulario();
+        return;
+      }
+      
+      limpiarTodosCamposFormulario();
+      $status.html('').hide();
+      
+      let rutLimpio = cleanRut(val);
+      
+      if (!buscandoEnCurso) {
+        buscandoEnCurso = true;
+        buscarPersonaRUT(rutLimpio);
+      }
+    }
+  });
+  
+  function limpiarTodosCamposFormulario() {
+    $('#nombre').val('').removeClass('is-valid is-invalid');
+    $('#apellido_p').val('').removeClass('is-valid is-invalid');
+    $('#apellido_m').val('').removeClass('is-valid is-invalid');
+    $('#fecha_nac').val('').removeClass('is-valid is-invalid');
+    $('#sexo').val('').removeClass('is-valid is-invalid');
+    $('#nacionalidad').val('').removeClass('is-valid is-invalid');
+    
+    $('#correo').val('').removeClass('is-valid is-invalid');
+    $('#telefono').val('').removeClass('is-valid is-invalid');
+    $('#direccion').val('').removeClass('is-valid is-invalid');
+    $('#ano_egreso').val('').removeClass('is-valid is-invalid');
+    $('#disponibilidad').val('').removeClass('is-valid is-invalid');
+    $('#Horario').val('').removeClass('is-valid is-invalid');
+    
+    $('#regionSelect').val('').removeClass('is-valid is-invalid');
+    $('#provinciaSelect').val('').prop('disabled', true).removeClass('is-valid is-invalid');
+    $('#comunaSelect').val('').prop('disabled', true).removeClass('is-valid is-invalid');
+    
+    $('#nivel_eid').val('').removeClass('is-valid is-invalid');
+    $('#profesionid').val('').prop('disabled', true).removeClass('is-valid is-invalid').html('<option value="">Selecciona nivel primero...</option>');
+    
+    $('#cv').val('').removeClass('file-input-success file-input-error');
+    $('#cvStatus').hide().removeClass('success error').text('');
+    $('#cvNombre').text('').removeClass('text-success text-danger');
+    
+    $('#cert').val('').removeClass('file-input-success file-input-error');
+    $('#certStatus').hide().removeClass('success error').text('');
+    $('#certNombre').text('').removeClass('text-success text-danger');
+    
+    $('#otrosArchivos').val('').removeClass('file-input-success file-input-error');
+    $('#otrosStatus').hide().removeClass('success error').text('');
+    $('#otrosNombres').text('').removeClass('text-success text-danger');
+    
+    contadorCursos = 0;
+    $('#contenedorCursos').empty();
+    $('#btnAgregarCurso').hide();
+    
+    $('#btnVerCursosPrevios').hide();
+    $('#btnAgregarCurso').hide();
+    personaidActual = null;
+    
+    documentosPrevios = {
+      cvDocumentoid: null,
+      otrosDocumentoids: []
+    };
+    
+    $('#rutStatus').html('').hide();
+  }
+
+  function buscarPersonaRUT(rutLimpio) {
+    $.ajax({
+      url: `${API_BASE}/persona.php?rut=${rutLimpio}`,
+      type: 'GET',
+      dataType: 'json',
+      timeout: 5000,
+      success: function(response) {
+        if (response.status === 'success' && response.data && response.data.length > 0) {
+          let persona = response.data[0];
+          
+          $('#nombre').val(persona.nombre || '').addClass('is-valid');
+          $('#apellido_p').val(persona.apellido_p || '').addClass('is-valid');
+          $('#apellido_m').val(persona.apellido_m || '').addClass('is-valid');
+          
+          if (persona.fecha_nac) {
+            $('#fecha_nac').val(persona.fecha_nac).addClass('is-valid');
+          }
+          
+          $('#sexo').val(persona.sexo || '').addClass('is-valid');
+          $('#nacionalidad').val(persona.nacionalidad || '').addClass('is-valid');
+          
+          cargarRegiones();
+          cargarNivelesEducacionales();
+          cargarProfesiones();
+          
+          $.ajax({
+            url: `${API_BASE}/postulacion.php?rut=${rutLimpio}`,
+            type: 'GET',
+            dataType: 'json',
+            timeout: 5000,
+            success: function(postResponse) {
+              if (postResponse.status === 'success' && postResponse.data && postResponse.data.length > 0) {
+                let post = postResponse.data[0];
+                personaidActual = post.personaid;
+                
+                $('#correo').val(post.correo || '').addClass('is-valid');
+                $('#telefono').val(post.telefono || '').addClass('is-valid');
+                $('#direccion').val((post.direccion && post.direccion !== '0') ? post.direccion : '').addClass('is-valid');
+                
+                if (post.ano_egreso) {
+                  $('#ano_egreso').val(post.ano_egreso).addClass('is-valid');
+                }
+                
+                if (post.disponibilidad) {
+                  $('#disponibilidad').val(post.disponibilidad).addClass('is-valid');
+                }
+                
+                if (post.horario) {
+                  $('#Horario').val(post.horario).addClass('is-valid');
+                }
+                
+                if (post.region && post.provincia && post.comuna) {
+                  function cargarRegion() {
+                    let rOpt = $(`#regionSelect option`).filter(function() {
+                      return $(this).text().trim() === post.region.trim();
+                    });
+                    
+                    if (rOpt.length) {
+                      let rid = rOpt.val();
+                      $('#regionSelect').val(rid).addClass('is-valid').trigger('change');
+                      
+                      function cargarProvincia() {
+                        if ($('#provinciaSelect option').length <= 1) {
+                          setTimeout(cargarProvincia, 150);
+                          return;
+                        }
+                        
+                        let pOpt = $(`#provinciaSelect option`).filter(function() {
+                          return $(this).text().trim() === post.provincia.trim();
+                        });
+                        
+                        if (pOpt.length) {
+                          let pid = pOpt.val();
+                          $('#provinciaSelect').val(pid).addClass('is-valid').trigger('change');
+                          
+                          function cargarComuna() {
+                            if ($('#comunaSelect option').length <= 1) {
+                              setTimeout(cargarComuna, 150);
+                              return;
+                            }
+                            
+                            let cOpt = $(`#comunaSelect option`).filter(function() {
+                              return $(this).text().trim() === post.comuna.trim();
+                            });
+                            
+                            if (cOpt.length) {
+                              $('#comunaSelect').val(cOpt.val()).addClass('is-valid');
+                            } else {
+                              setTimeout(cargarComuna, 150);
+                            }
+                          }
+                          cargarComuna();
+                        } else {
+                          setTimeout(cargarProvincia, 150);
+                        }
+                      }
+                      
+                      function esperarParaCargarProvincia() {
+                        if ($('#provinciaSelect option').length > 1) {
+                          cargarProvincia();
+                        } else {
+                          setTimeout(esperarParaCargarProvincia, 150);
+                        }
+                      }
+                      esperarParaCargarProvincia();
+                    } else if ($('#regionSelect option').length > 1) {
+                      setTimeout(cargarRegion, 100);
+                    }
+                  }
+                  cargarRegion();
+                }
+                
+                // Cargar profesión de la postulación anterior
+                // El nivel educacional se obtiene automáticamente de la profesión seleccionada
+                if (post.profesion) {
+                  // Cargar todas las profesiones y buscar la anterior
+                  cargarProfesiones(null, function() {
+                    function esperarProfesion() {
+                      let profOpt = $(`#profesionid option`).filter(function() {
+                        return $(this).text().trim() === post.profesion.trim();
+                      });
+                      if (profOpt.length) {
+                        let profVal = profOpt.val();
+                        $('#profesionid').val(profVal).addClass('is-valid');
+                        
+                        // Obtener la profesión para extraer el nivel_eid asociado
+                        $.getJSON(`${API_BASE}/profesion.php?id=${profVal}`, function(response) {
+                          if (response.status === 'success' && response.data && response.data.nivel_eid) {
+                            let nivelVal = response.data.nivel_eid;
+                            
+                            // Buscar la opción de nivel en el select
+                            $.getJSON(`${API_BASE}/nivelEducacional.php`, function(nivelResponse) {
+                              if (nivelResponse.status === 'success' && nivelResponse.data) {
+                                let nivelData = nivelResponse.data.find(n => n.nivel_eid == nivelVal);
+                                if (nivelData) {
+                                  $('#nivel_eid').val(nivelVal).addClass('is-valid');
+                                }
+                              }
+                            });
+                          }
+                        });
+                      } else if ($('#profesionid option').length > 1) {
+                        setTimeout(esperarProfesion, 100);
+                      }
+                    }
+                    esperarProfesion();
+                  });
+                }
+                
+                if (post.personaid) {
+                  cargarArchivosPostulacion(post.personaid);
+                } else if (personaidActual) {
+                  cargarArchivosPostulacion(personaidActual);
+                }
+                
+                $('#btnVerCursosPrevios').show();
+              }
+              
+              $('#btnAgregarCurso').show();
+              buscandoEnCurso = false;
+            },
+            error: function() {
+              $('#btnAgregarCurso').show();
+              buscandoEnCurso = false;
+            }
+          });
+        } else {
+          cargarRegiones();
+          cargarNivelesEducacionales();
+          cargarProfesiones();
+          $('#btnAgregarCurso').show();
+          buscandoEnCurso = false;
+        }
+      },
+      error: function() {
+        cargarRegiones();
+        cargarNivelesEducacionales();
+        cargarProfesiones();
+        $('#btnAgregarCurso').show();
+        buscandoEnCurso = false;
+      }
+    });
+  }
+  
+  function cargarArchivosPostulacion(personaid) {
+    $.ajax({
+      url: `${API_BASE}/../routes/documento.php?personaid=${personaid}`,
+      type: 'GET',
+      dataType: 'json',
+      timeout: 5000,
+      success: function(response) {
+        if (response.status === 'success' && response.data && response.data.length > 0) {
+          let documentos = response.data;
+          
+          // Resetear documentos previos
+          documentosPrevios = {
+            cvDocumentoid: null,
+            otrosDocumentoids: []
+          };
+          
+          let cv = documentos.find(d => d.cat_id === 1 || d.cat_id === '1');
+          if (cv) {
+            let nombreArchivo = cv.nombre_original || cv.nombre_archivo || 'cv.pdf';
+            $('#cvNombre').text(nombreArchivo).addClass('text-success');
+            $('#cvStatus').html(`<i class="bi bi-check-circle text-success"></i> Archivo cargado`).show().addClass('success');
+            $('#cv').addClass('file-loaded').removeAttr('required').attr('data-archivo', nombreArchivo);
+            documentosPrevios.cvDocumentoid = cv.documentoid;
+            console.log('CV anterior cargado. documentoid:', cv.documentoid);
+          }
+          
+          let cert = documentos.find(d => (d.cat_id === 4 || d.cat_id === '4') || (d.cat_id === 3 || d.cat_id === '3'));
+          if (cert) {
+            let nombreArchivo = cert.nombre_original || cert.nombre_archivo || 'certificado.pdf';
+            $('#certNombre').text(nombreArchivo).addClass('text-success');
+            $('#certStatus').html(`<i class="bi bi-check-circle text-success"></i> Archivo cargado`).show().addClass('success');
+            $('#cert').addClass('file-loaded').removeAttr('required').attr('data-archivo', nombreArchivo);
+            console.log('Certificado anterior cargado. documentoid:', cert.documentoid, 'cat_id:', cert.cat_id);
+          }
+          
+          let otrosDocs = documentos.filter(d => d.cat_id === 3 || d.cat_id === '3');
+          
+          if (otrosDocs.length > 0) {
+            let nombresOtros = otrosDocs.map(d => d.nombre_original || d.nombre_archivo).join(', ');
+            $('#otrosNombres').text(nombresOtros).addClass('text-success');
+            $('#otrosStatus').html(`<i class="bi bi-check-circle text-success"></i> Archivo cargado`).show().addClass('success');
+            $('#otrosArchivos').addClass('file-loaded').attr('data-archivos', nombresOtros);
+            documentosPrevios.otrosDocumentoids = otrosDocs.map(d => d.documentoid);
+            console.log('Otros archivos anteriores cargados. documentoids:', documentosPrevios.otrosDocumentoids);
+          }
+        }
+      },
+      error: function(err) {
+        console.error('Error cargando archivos postulación:', err);
+      }
+    });
+  }
+
+  const mimeTypes = {
+    pdf_img: ['application/pdf', 'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/bmp'],
+    office: ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/bmp']
+  };
+
+  function esFormatoValido(tipoArchivo, tipo = 'pdf_img', nombreArchivo = '') {
+    if (mimeTypes[tipo].includes(tipoArchivo)) return true;
+    if (!nombreArchivo) return false;
+    const ext = nombreArchivo.split('.').pop().toLowerCase();
+    const extMap = { pdf_img: ['pdf', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'], office: ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'] };
+    return (extMap[tipo] || []).includes(ext);
+  }
+  
+  const esFormatoValidoCV = (f) => esFormatoValido(f, 'pdf_img');
+  const esFormatoValidoOtros = (f, n) => esFormatoValido(f, 'office', n);
+  const esFormatoValidoCertificado = (f, n) => esFormatoValido(f, 'pdf_img', n);
+
+  $('#cv').on('change', function() {
+    let f = this.files[0];
+    let $cvNombre = $('#cvNombre');
+    let $cvStatus = $('#cvStatus');
+    
+    if (!f) {
+      $cvNombre.text('').removeClass('text-success text-danger');
+      $cvStatus.hide().removeClass('success error');
+      $(this).removeClass('file-input-success file-input-error file-loaded').removeAttr('data-archivo');
+      return;
+    }
+    
+    if (!esFormatoValidoCV(f.type)) {
+      $('#resultado').html(
+        '<div class="alert alert-danger">El CV debe ser PDF o imagen (JPG, PNG, WebP, BMP)</div>'
+      );
+      this.value = '';
+      $cvStatus.addClass('error').text('Formato inválido').show();
+      $(this).removeClass('file-input-success').addClass('file-input-error').removeClass('file-loaded');
+      return;
+    }
+    
+    if (f.size > 20 * 1024 * 1024) {
+      $('#resultado').html(
+        '<div class="alert alert-danger">El archivo no debe superar 20MB</div>'
+      );
+      this.value = '';
+      $cvStatus.addClass('error').text('Archivo muy grande').show();
+      $(this).removeClass('file-input-success').addClass('file-input-error').removeClass('file-loaded');
+      return;
+    }
+    
+    $cvNombre.text('(' + (f.size / 1024 / 1024).toFixed(2) + ' MB)').removeClass('text-danger').addClass('text-success');
+    $cvStatus.removeClass('error').addClass('success').text(f.name).show();
+    $(this).removeClass('file-input-error file-loaded').addClass('file-input-success').removeAttr('data-archivo');
+  });
+
+  $('#btnLimpiarCv').on('click', function(e) {
+    e.preventDefault();
+    $('#cv').val('').removeClass('file-input-success file-input-error file-loaded').attr('required', 'required').removeAttr('data-archivo').trigger('change');
+    $('#cvStatus').hide().removeClass('success');
+    $('#cvNombre').text('').removeClass('text-success');
+    documentosPrevios.cvDocumentoid = null;
+  });
+
+  $('#cert').on('change', function() {
+    let f = this.files[0];
+    let $certNombre = $('#certNombre');
+    let $certStatus = $('#certStatus');
+    
+    if (!f) {
+      $certNombre.text('').removeClass('text-success text-danger');
+      $certStatus.hide().removeClass('success error');
+      $(this).removeClass('file-input-success file-input-error file-loaded').removeAttr('data-archivo');
+      return;
+    }
+    
+    if (!esFormatoValidoCertificado(f.type, f.name)) {
+      $('#resultado').html(
+        '<div class="alert alert-danger">El certificado debe ser PDF o imagen (JPG, PNG, GIF, WebP, BMP)</div>'
+      );
+      this.value = '';
+      $certStatus.addClass('error').text('Formato inválido').show();
+      $(this).removeClass('file-input-success').addClass('file-input-error').removeClass('file-loaded');
+      return;
+    }
+    
+    if (f.size > 20 * 1024 * 1024) {
+      $('#resultado').html(
+        '<div class="alert alert-danger">El archivo no debe superar 20MB</div>'
+      );
+      this.value = '';
+      $certStatus.addClass('error').text('Archivo muy grande').show();
+      $(this).removeClass('file-input-success').addClass('file-input-error').removeClass('file-loaded');
+      return;
+    }
+    
+    $certNombre.text('(' + (f.size / 1024 / 1024).toFixed(2) + ' MB)').removeClass('text-danger').addClass('text-success');
+    $certStatus.removeClass('error').addClass('success').text(f.name).show();
+    $(this).removeClass('file-input-error file-loaded').addClass('file-input-success').removeAttr('data-archivo');
+  });
+
+  $('#btnLimpiarCert').on('click', function(e) {
+    e.preventDefault();
+    $('#cert').val('').removeClass('file-input-success file-input-error file-loaded').attr('required', 'required').removeAttr('data-archivo').trigger('change');
+    $('#certStatus').hide().removeClass('success');
+    $('#certNombre').text('').removeClass('text-success');
+  });
+
+  $('#otrosArchivos').on('change', function() {
+    let valid = true;
+    let $otrosStatus = $('#otrosStatus');
+
+    if (this.files.length === 0) {
+      $('#otrosNombres').text('Formatos aceptados: PDF, DOC, DOCX, XLS, XLSX, JPG, PNG, GIF, WebP, BMP (máximo 20MB cada archivo)').removeClass('text-success');
+      $otrosStatus.hide().removeClass('success error');
+      $(this).removeClass('file-input-success file-input-error file-loaded').removeAttr('data-archivos');
+      return;
+    }
+
+    [...this.files].forEach(f => {
+      if (f.size > 20 * 1024 * 1024) {
+        valid = false;
+      }
+      if (!esFormatoValidoOtros(f.type, f.name)) {
+        valid = false;
+      }
+    });
+
+    if (!valid) {
+      let errorMsg = 'Uno o más archivos tienen formato inválido o exceden 20MB. ';
+      errorMsg += 'Formatos aceptados: PDF, DOC, DOCX, XLS, XLSX, JPG, PNG, GIF, WebP, BMP';
+      $('#resultado').html(
+        '<div class="alert alert-danger"><strong>Error en archivos adicionales:</strong> ' + errorMsg + '</div>'
+      );
+      this.value = '';
+      $otrosStatus.addClass('error').text('Archivos inválidos').show();
+      $(this).removeClass('file-input-success').addClass('file-input-error').removeClass('file-loaded');
+      scrollAlError('otrosArchivos');
+      return;
+    }
+
+    if ([...this.files].length > 0) {
+      $otrosStatus.removeClass('error').addClass('success').text([...this.files].length + ' archivo(s) seleccionado(s)').show();
+      $(this).removeClass('file-input-error file-loaded').addClass('file-input-success').removeAttr('data-archivos');
+    } else {
+      $otrosStatus.hide().removeClass('success error');
+      $(this).removeClass('file-input-success file-input-error');
+    }
+
+    let filesInfo = [...this.files].length > 0 
+    ? `${[...this.files].map(f => f.name).join(', ')}` 
+    : '';
+    $('#otrosNombres').removeClass('text-danger').addClass('text-success').text(filesInfo);
+  });
+
+  $('#btnLimpiarOtros').on('click', function(e) {
+    e.preventDefault();
+    $('#otrosArchivos').val('').removeClass('file-input-success file-input-error file-loaded').removeAttr('data-archivos').trigger('change');
+    $('#otrosStatus').hide().removeClass('success');
+    $('#otrosNombres').text('Formatos aceptados: PDF, DOC, DOCX, XLS, XLSX, JPG, PNG, GIF, WebP, BMP (máximo 20MB cada archivo)').removeClass('text-success');
+    documentosPrevios.otrosDocumentoids = [];
+  });
+
+  function resetearFormularioCompleto() {
+    contadorCursos = 0;
+    
+    $('#cv').val('').removeClass('file-input-success file-input-error');
+    $('#cvStatus').hide().removeClass('success error').text('');
+    $('#cvNombre').text('').removeClass('text-success text-danger');
+    
+    $('#cert').val('').removeClass('file-input-success file-input-error');
+    $('#certStatus').hide().removeClass('success error').text('');
+    $('#certNombre').text('').removeClass('text-success text-danger');
+    
+    $('#otrosArchivos').val('').removeClass('file-input-success file-input-error');
+    $('#otrosStatus').hide().removeClass('success error').text('');
+    $('#otrosNombres').text('').removeClass('text-success text-danger');
+    
+    $('#disponibilidad').val('').removeClass('is-valid is-invalid');
+    
+    $('#regionSelect').val('').removeClass('is-valid is-invalid').empty().append('<option value="">Seleccione región...</option>');
+    $('#provinciaSelect').val('').prop('disabled', true).removeClass('is-valid is-invalid').empty().append('<option value="">Seleccione...</option>');
+    $('#comunaSelect').val('').prop('disabled', true).removeClass('is-valid is-invalid').empty().append('<option value="">Seleccione...</option>');
+    
+    $('#nivel_eid').val('').removeClass('is-valid is-invalid').html('<option value="">Cargando...</option>');
+    $('#profesionid').val('').prop('disabled', true).removeClass('is-valid is-invalid').html('<option value="">Selecciona nivel primero...</option>');
+    
+    $('#btnAgregarCurso').hide();
+    $('#btnVerCursosPrevios').hide();
+    
+    $('#contenedorCursos').empty();
+    
+    personaidActual = null;
+    $('#listaCursosPrevios').html(
+      '<div class="text-center text-muted">' +
+      '<p><i class="bi bi-inbox"></i></p>' +
+      '<p>Abre el modal después de seleccionar un RUT para ver los cursos previos</p>' +
+      '</div>'
+    );
+    $('#totalCursos').text('0');
+    $('#btnDescargarTodos').hide();
+  }
+
+  let contadorCursos = 0;
+
+  $('#btnAgregarCurso').on('click', function(e) {
+    e.preventDefault();
+    
+    let ultimoCurso = $('#contenedorCursos .curso-item').last();
+    
+    if (ultimoCurso.length === 0) {
+      let html = generarCursoHTML(contadorCursos);
+      $('#contenedorCursos').append(html);
+      contadorCursos++;
+      $(this).hide();
+      actualizarVisibilidadBotones();
+      return;
+    }
+    
+    let esValido = validarCursoCompleto(ultimoCurso);
+    
+    if (!esValido) {
+      mostrarError('Por favor completa y corrige todos los campos del curso actual', 'contenedorCursos');
+      scrollAlError('contenedorCursos');
+      return;
+    }
+    
+    let html = generarCursoHTML(contadorCursos);
+    $('#contenedorCursos').append(html);
+    contadorCursos++;
+    
+    $(this).hide();
+    
+    actualizarVisibilidadBotones();
+    
+    $('html, body').animate({
+      scrollTop: $('#contenedorCursos').offset().top + $('#contenedorCursos').height() - 200
+    }, 300);
+  });
+
+  const modalCursosPrevios = document.getElementById('modalCursosPrevios');
+  
+  if (modalCursosPrevios) {
+    modalCursosPrevios.addEventListener('show.bs.modal', function() {
+      if (personaidActual) {
+        cargarCursosPrevios(personaidActual);
+      } else {
+        $('#listaCursosPrevios').html(
+          '<div class="alert alert-info"><i class="bi bi-info-circle"></i> No hay postulaciones anteriores. Este es tu primer registro en el sistema.</div>'
+        );
+        $('#totalCursos').text('0');
+        $('#btnDescargarTodos').hide();
+      }
+    });
+  }
+
+  $(document).on('click', '.btn-copiar-curso', function() {
+    let documentoid = $(this).data('documentoid');
+    let nombreCurso = $(this).data('nombre');
+    let horasCurso = $(this).data('horas');
+    let fechaCurso = $(this).data('fecha');
+    
+    let ultimoCurso = $('#contenedorCursos .curso-item').last();
+    
+    // Función auxiliar para descargar el archivo y asignarlo al input
+    function descargarYAsignarArchivo(docId, $inputFile) {
+      console.log(`Iniciando descarga del documento ${docId}...`);
+      return fetch(`${API_DOWNLOAD}?doc_id=${docId}`)
+        .then(response => {
+          console.log(`Respuesta recibida. Status: ${response.status}, Content-Type: ${response.headers.get('content-type')}`);
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          return response.blob();
+        })
+        .then(blob => {
+          console.log(`Blob recibido. Tamaño: ${blob.size} bytes, Tipo: ${blob.type}`);
+        
+          const fileName = nombreCurso || `certificado_${docId}`;
+          
+          // Inferir el tipo MIME basado en la extensión del nombre
+          let mimeType = blob.type;
+          if (!mimeType || mimeType === '') {
+            if (fileName.toLowerCase().endsWith('.pdf')) {
+              mimeType = 'application/pdf';
+            } else if (fileName.toLowerCase().endsWith('.jpg') || fileName.toLowerCase().endsWith('.jpeg')) {
+              mimeType = 'image/jpeg';
+            } else if (fileName.toLowerCase().endsWith('.png')) {
+              mimeType = 'image/png';
+            } else if (fileName.toLowerCase().endsWith('.gif')) {
+              mimeType = 'image/gif';
+            } else if (fileName.toLowerCase().endsWith('.webp')) {
+              mimeType = 'image/webp';
+            } else if (fileName.toLowerCase().endsWith('.bmp')) {
+              mimeType = 'image/bmp';
+            }
+          }
+          
+          console.log(`Creando File: ${fileName}, MIME: ${mimeType}`);
+          const file = new File([blob], fileName, { type: mimeType });
+          
+          // Asignar el archivo al input usando DataTransfer
+          const dataTransfer = new DataTransfer();
+          dataTransfer.items.add(file);
+          $inputFile[0].files = dataTransfer.files;
+          
+          console.log(`Archivo asignado al input. Files: ${$inputFile[0].files.length}`);
+          
+          // Disparar evento change para validación
+          $inputFile.trigger('change');
+          
+          console.log(`Evento change disparado`);
+          return true;
+        })
+        .catch(error => {
+          console.error('Error descargando archivo:', error);
+          $('#resultado').html(
+            '<div class="alert alert-warning">' +
+            '<i class="bi bi-exclamation-circle"></i> Curso copiado pero no se pudo descargar el certificado. Cárgalo manualmente.' +
+            '</div>'
+          );
+          return false;
+        });
+    }
+    
+    if (ultimoCurso.length === 0) {
+      let html = generarCursoHTML(contadorCursos);
+      $('#contenedorCursos').append(html);
+      
+      let $newCurso = $('#contenedorCursos').find('.curso-item').last();
+      $newCurso.find('.curso-nombre').val(nombreCurso);
+      $newCurso.find('.curso-horas').val(horasCurso);
+      $newCurso.find('.curso-fecha').val(fechaCurso.substring(0, 10));
+      
+      contadorCursos++;
+      actualizarVisibilidadBotones();
+      
+      const modal1 = bootstrap.Modal.getInstance(document.getElementById('modalCursosPrevios'));
+      if (modal1) modal1.hide();
+      
+      $('html, body').animate({
+        scrollTop: $newCurso.offset().top - 200
+      }, 300);
+      
+      // Descargar el archivo
+      if (documentoid) {
+        let $inputFile = $newCurso.find('.curso-archivo');
+        descargarYAsignarArchivo(documentoid, $inputFile).then(success => {
+          if (success) {
+            $('#resultado').html(
+              '<div class="alert alert-success alert-dismissible fade show" role="alert">' +
+              'Curso copiado a la nueva postulación. <br><strong>Certificado descargado automáticamente.</strong>' +
+              '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>' +
+              '</div>'
+            );
+          }
+        });
+      } else {
+        $('#resultado').html(
+          '<div class="alert alert-success alert-dismissible fade show" role="alert">' +
+          'Curso copiado a la nueva postulación. <br>Carga el certificado para completar el curso.' +
+          '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>' +
+          '</div>'
+        );
+      }
+    } else {
+      let esValido = validarCursoCompleto(ultimoCurso);
+      
+      if (!esValido) {
+        mostrarError('Por favor completa el curso actual antes de copiar otro', 'contenedorCursos');
+        return;
+      }
+      
+      let html = generarCursoHTML(contadorCursos);
+      $('#contenedorCursos').append(html);
+      
+      let $newCurso = $('#contenedorCursos').find('.curso-item').last();
+      $newCurso.find('.curso-nombre').val(nombreCurso);
+      $newCurso.find('.curso-horas').val(horasCurso);
+      $newCurso.find('.curso-fecha').val(fechaCurso.substring(0, 10));
+      
+      contadorCursos++;
+      actualizarVisibilidadBotones();
+      
+      const m1 = bootstrap.Modal.getInstance(document.getElementById('modalCursosPrevios'));
+      if (m1) m1.hide();
+      
+      $('html, body').animate({
+        scrollTop: $newCurso.offset().top - 200
+      }, 300);
+      
+      // Descargar el archivo
+      if (documentoid) {
+        let $inputFile = $newCurso.find('.curso-archivo');
+        descargarYAsignarArchivo(documentoid, $inputFile).then(success => {
+          if (success) {
+            $('#resultado').html(
+              '<div class="alert alert-success alert-dismissible fade show" role="alert">' +
+              'Curso copiado a la nueva postulación. <br><strong>Certificado descargado automáticamente.</strong>' +
+              '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>' +
+              '</div>'
+            );
+          }
+        });
+      } else {
+        $('#resultado').html(
+          '<div class="alert alert-success alert-dismissible fade show" role="alert">' +
+          'Curso copiado a la nueva postulación. <br>Carga el certificado para completar el curso.' +
+          '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>' +
+          '</div>'
+        );
+      }
+    }
+  });
+
+  function validarCursoCompleto($item) {
+    let nombreCurso = $item.find('.curso-nombre').val().trim();
+    let horasCurso = $item.find('.curso-horas').val().trim();
+    let fechaCurso = $item.find('.curso-fecha').val().trim();
+    let archivoCurso = $item.find('.curso-archivo')[0].files[0];
+    
+    if (!nombreCurso || nombreCurso.length < 3) {
+      let $feedback = $item.find('.curso-nombre').parent().find('.invalid-feedback');
+      $feedback.text(nombreCurso.length === 0 ? 'El nombre del curso es obligatorio.' : 'El nombre debe tener mínimo 3 caracteres.');
+      $feedback.show();
+      $item.find('.curso-nombre').addClass('is-invalid').removeClass('is-valid');
+      return false;
+    }
+    $item.find('.curso-nombre').parent().find('.invalid-feedback').hide();
+    $item.find('.curso-nombre').addClass('is-valid').removeClass('is-invalid');
+    
+    if (!horasCurso || parseInt(horasCurso) <= 0) {
+      let $feedback = $item.find('.curso-horas').parent().find('.invalid-feedback');
+      $feedback.text('Las horas deben ser mayores a 0.');
+      $feedback.show();
+      $item.find('.curso-horas').addClass('is-invalid').removeClass('is-valid');
+      return false;
+    }
+    if (parseInt(horasCurso) > 1000) {
+      let $feedback = $item.find('.curso-horas').parent().find('.invalid-feedback');
+      $feedback.text('Las horas no pueden exceder 1000.');
+      $feedback.show();
+      $item.find('.curso-horas').addClass('is-invalid').removeClass('is-valid');
+      return false;
+    }
+    $item.find('.curso-horas').parent().find('.invalid-feedback').hide();
+    $item.find('.curso-horas').addClass('is-valid').removeClass('is-invalid');
+    
+    if (!fechaCurso) {
+      let $feedback = $item.find('.curso-fecha').parent().find('.invalid-feedback');
+      $feedback.text('La fecha es obligatoria.');
+      $feedback.show();
+      $item.find('.curso-fecha').addClass('is-invalid').removeClass('is-valid');
+      return false;
+    }
+    
+    const hoy = new Date().toISOString().split('T')[0];
+    if (fechaCurso > hoy) {
+      let $feedback = $item.find('.curso-fecha').parent().find('.invalid-feedback');
+      $feedback.text('La fecha no puede ser en el futuro.');
+      $feedback.show();
+      $item.find('.curso-fecha').addClass('is-invalid').removeClass('is-valid');
+      return false;
+    }
+    
+    $item.find('.curso-fecha').parent().find('.invalid-feedback').hide();
+    $item.find('.curso-fecha').addClass('is-valid').removeClass('is-invalid');
+    
+    if (!archivoCurso) {
+      let $feedback = $item.find('.curso-archivo').parent().parent().find('.invalid-feedback');
+      $feedback.text('El certificado PDF es obligatorio.');
+      $feedback.show();
+      $item.find('.curso-archivo').addClass('is-invalid').removeClass('is-valid');
+      return false;
+    }
+    
+    if (!esFormatoValidoCertificado(archivoCurso.type, archivoCurso.name)) {
+      let $feedback = $item.find('.curso-archivo').parent().parent().find('.invalid-feedback');
+      $feedback.text('El certificado debe ser PDF o imagen (JPG, PNG, GIF, WebP, BMP).');
+      $feedback.show();
+      $item.find('.curso-archivo').addClass('is-invalid').removeClass('is-valid');
+      return false;
+    }
+    
+    if (archivoCurso.size > 20 * 1024 * 1024) {
+      let $feedback = $item.find('.curso-archivo').parent().parent().find('.invalid-feedback');
+      $feedback.text('El archivo no debe exceder 20MB.');
+      $feedback.show();
+      $item.find('.curso-archivo').addClass('is-invalid').removeClass('is-valid');
+      return false;
+    }
+    
+    $item.find('.curso-archivo').parent().parent().find('.invalid-feedback').hide();
+    $item.find('.curso-archivo').addClass('is-valid').removeClass('is-invalid');
+    
+    return true;
+  }
+
+  function actualizarVisibilidadBotones() {
+    let cantidadCursos = $('#contenedorCursos .curso-item').length;
+    
+    if (cantidadCursos > 1) {
+      $('#contenedorCursos .btn-eliminar-curso').show();
+    } else {
+      $('#contenedorCursos .btn-eliminar-curso').hide();
+    }
+  }
+
+  $(document).on('click', '#contenedorCursos .btn-eliminar-curso', function(e) {
+    e.preventDefault();
+    $(this).closest('.curso-item').remove();
+    actualizarVisibilidadBotones();
+  });
+
+  $(document).on('click', '#contenedorCursos .btn-limpiar-certificado', function(e) {
+    e.preventDefault();
+    let $fileInput = $(this).closest('.col-md-12').find('.curso-archivo');
+    $fileInput.val('').removeClass('file-input-success file-input-error').trigger('change');
+  });
+
+  $(document).on('change', '#contenedorCursos .curso-archivo', function() {
+    let f = this.files[0];
+    let $parent = $(this).closest('.col-md-12');
+    let $status = $parent.find('.file-status');
+
+    if (!f) {
+      $status.hide().removeClass('success error');
+      $(this).removeClass('file-input-success file-input-error');
+      $('#btnAgregarCurso').hide();
+      return;
+    }
+
+    if (!esFormatoValido(f.type, 'pdf_img', f.name)) {
+      $status.addClass('error').text('Formato inválido (PDF o imagen)').show();
+      $(this).removeClass('file-input-success').addClass('file-input-error');
+      this.value = '';
+      $('#btnAgregarCurso').hide();
+      return;
+    }
+
+    if (f.size > 20 * 1024 * 1024) {
+      $status.addClass('error').text('Archivo muy grande (máx 20MB)').show();
+      $(this).removeClass('file-input-success').addClass('file-input-error');
+      this.value = '';
+      $('#btnAgregarCurso').hide();
+      return;
+    }
+
+    $status.removeClass('error').addClass('success').text(f.name + ' (' + (f.size / 1024 / 1024).toFixed(2) + ' MB)').show();
+    $(this).removeClass('file-input-error').addClass('file-input-success');
+    $('#btnAgregarCurso').show();
+  });
+
+  actualizarVisibilidadBotones();
+
+  $('#regionSelect').on('change', function() {
+    let regionid = $(this).val();
+    $('#provinciaSelect').prop('disabled', !regionid).empty().append('<option value="">Seleccione...</option>').val('');
+    $('#comunaSelect').prop('disabled', true).empty().append('<option value="">Seleccione...</option>').val('');
+    
+    if (!regionid) {
+      return;
+    }
+
+    $.getJSON(`${API_BASE}/provincia.php?regionid=${regionid}`, function(response) {
+      if (response.status === 'success' && response.data) {
+        response.data.forEach(prov => {
+          $('#provinciaSelect').append(`<option value="${prov.provinciaid}">${prov.nombre}</option>`);
+        });
+        $('#provinciaSelect').prop('disabled', false);
+      }
+    });
+  });
+
+  $('#provinciaSelect').on('change', function() {
+    let provinciaid = $(this).val();
+    $('#comunaSelect').prop('disabled', !provinciaid).empty().append('<option value="">Seleccione...</option>').val('');
+    
+    if (!provinciaid) {
+      return;
+    }
+
+    $.getJSON(`${API_BASE}/comuna.php?provinciaid=${provinciaid}`, function(response) {
+      if (response.status === 'success' && response.data) {
+        response.data.forEach(com => {
+          $('#comunaSelect').append(`<option value="${com.comunaid}">${com.nombre}</option>`);
+        });
+        $('#comunaSelect').prop('disabled', false);
+      }
+    });
+  });
+
+  $('#regionSelect, #provinciaSelect, #comunaSelect').on('change blur', function() {
+    $(this).toggleClass('is-valid', !!$(this).val()).toggleClass('is-invalid', !$(this).val() && $(this).prop('required'));
+  });
+
+  $('#registroForm').on('submit', function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const form = this;
+
+    let $btnSubmit = $('button[type="submit"]');
+    if ($btnSubmit.prop('disabled')) {
+      return;
+    }
+
+    if (form.checkValidity() === false) {
+      $(form).addClass('was-validated');
+      let $primerInvalido = $(form).find(':invalid').first();
+      if ($primerInvalido.length) {
+        let elementId = $primerInvalido.attr('id');
+        if (elementId) scrollAlError(elementId);
+      }
+      return;
+    }
+
+    let rutOk = validarRutCompleto($('#rut').val());
+
+    if (!rutOk) {
+      $('#rut').addClass('is-invalid');
+      mostrarError('RUT inválido. Verifica el formato.', 'rut');
+      scrollAlError('rut');
+      return;
+    }
+
+    let nombre = $('#nombre').val().trim();
+    if (!validarNombre(nombre)) {
+      $('#nombre').addClass('is-invalid');
+      mostrarError('Nombre inválido. Solo letras, acentos y espacios (3-100 caracteres).', 'nombre');
+      scrollAlError('nombre');
+      return;
+    }
+
+    let apellidoP = $('#apellido_p').val().trim();
+    if (!validarNombre(apellidoP)) {
+      $('#apellido_p').addClass('is-invalid');
+      mostrarError('Apellido paterno inválido. Solo letras, acentos y espacios (3-100 caracteres).', 'apellido_p');
+      scrollAlError('apellido_p');
+      return;
+    }
+
+    let apellidoM = $('#apellido_m').val().trim();
+    if (!validarNombre(apellidoM)) {
+      $('#apellido_m').addClass('is-invalid');
+      mostrarError('Apellido materno inválido. Solo letras, acentos y espacios (3-100 caracteres).', 'apellido_m');
+      scrollAlError('apellido_m');
+      return;
+    }
+
+    let correo = $('#correo').val().trim();
+    if (!validarEmailMejorado(correo)) {
+      $('#correo').addClass('is-invalid');
+      mostrarError('Correo electrónico inválido. Verifica el formato (máx 100 caracteres).', 'correo');
+      scrollAlError('correo');
+      return;
+    }
+
+    let direccion = $('#direccion').val().trim();
+    if (direccion === '0' || direccion === '' || !validarDireccion(direccion)) {
+      $('#direccion').addClass('is-invalid');
+      mostrarError('Dirección inválida. Solo letras, números, espacios y puntuación básica (5-100 caracteres).', 'direccion');
+      scrollAlError('direccion');
+      return;
+    }
+
+    let fechaVal = $('#fecha_nac').val();
+
+    if (!fechaVal) {
+      $('#fecha_nac').addClass('is-invalid');
+      mostrarError('Debes seleccionar tu fecha de nacimiento', 'fecha_nac');
+      scrollAlError('fecha_nac');
+      return;
+    }
+
+    let fecha = new Date(fechaVal + 'T00:00:00Z');
+    let hoy = new Date();
+
+    if (fecha > hoy) {
+      $('#fecha_nac').addClass('is-invalid');
+      mostrarError('La fecha de nacimiento no puede ser futura.', 'fecha_nac');
+      scrollAlError('fecha_nac');
+      return;
+    }
+
+    let edad = hoy.getFullYear() - fecha.getFullYear();
+    let mes = hoy.getMonth() - fecha.getMonth();
+    let dia = hoy.getDate() - fecha.getDate();
+    if (mes < 0 || (mes === 0 && dia < 0)) edad--;
+
+    if (edad < 18) {
+      $('#fecha_nac').addClass('is-invalid');
+      mostrarError('Debes ser mayor de 18 años para enviar este formulario.', 'fecha_nac');
+      scrollAlError('fecha_nac');
+      return;
+    }
+
+    if (edad > 150) {
+      $('#fecha_nac').addClass('is-invalid');
+      mostrarError('La fecha de nacimiento no parece válida (edad > 150 años).', 'fecha_nac');
+      scrollAlError('fecha_nac');
+      return;
+    }
+
+    var fechaNacimientoISO = fechaVal;
+
+    let tel = $('#telefono').val().trim();
+    if (tel !== '') {
+      if (!validarTelefono(tel)) {
+        $('#telefono').addClass('is-invalid');
+        mostrarError('Teléfono inválido. Formatos aceptados: +569XXXXXXXX, +562XXXXXXX, +563XXXXXXX', 'telefono');
+        scrollAlError('telefono');
+        return;
+      }
+    }
+
+    if (!$('#regionSelect').val() || !$('#provinciaSelect').val() || !$('#comunaSelect').val()) {
+      mostrarError('Debes completar toda la ubicación (Región, Provincia, Comuna)', 'regionSelect');
+      scrollAlError('regionSelect');
+      return;
+    }
+
+    let cvNuevo = $('#cv')[0].files[0];
+    let cvAnterior = documentosPrevios && documentosPrevios.cvDocumentoid;
+    
+    if (!cvNuevo && !cvAnterior) {
+      $('#cv').addClass('is-invalid');
+      mostrarError('Debes subir tu CV o reutilizar uno anterior', 'cv');
+      scrollAlError('cv');
+      return;
+    }
+
+    let ano_egreso = parseInt($('#ano_egreso').val());
+
+    if (isNaN(ano_egreso)) {
+      $('#ano_egreso').addClass('is-invalid');
+      mostrarError('Debes ingresar el año de egreso.', 'ano_egreso');
+      scrollAlError('ano_egreso');
+      return;
+    }
+
+    const anoEgresoActual = new Date().getFullYear();
+
+    if (ano_egreso > anoEgresoActual) {
+      $('#ano_egreso').addClass('is-invalid');
+      mostrarError('El año de egreso no puede ser futuro.', 'ano_egreso');
+      scrollAlError('ano_egreso');
+      return;
+    }
+
+    if (!validarAnoEgreso(ano_egreso, fechaNacimientoISO)) {
+      $('#ano_egreso').addClass('is-invalid');
+      mostrarError('Debes tener al menos 18 años en el año de egreso.', 'ano_egreso');
+      scrollAlError('ano_egreso');
+      return;
+    }
+
+    let contadorCursosValidos = 0;
+    
+    try {
+      $('#contenedorCursos .curso-item').each(function(index) {
+        let $item = $(this);
+        let nombreCurso = $item.find('.curso-nombre').val().trim();
+        let horasCurso = $item.find('.curso-horas').val().trim();
+        let fechaCurso = $item.find('.curso-fecha').val().trim();
+        let archivoCurso = $item.find('.curso-archivo')[0].files[0];
+
+        let tieneDatos = nombreCurso || horasCurso || fechaCurso || archivoCurso;
+        
+        if (tieneDatos) {
+          if (!nombreCurso) {
+            $item.find('.curso-nombre').addClass('is-invalid');
+            mostrarError('Todos los cursos deben tener nombre', 'contenedorCursos');
+            throw new Error('Validación de cursos fallida');
+          }
+          if (!horasCurso) {
+            $item.find('.curso-horas').addClass('is-invalid');
+            mostrarError('Todos los cursos deben tener horas', 'contenedorCursos');
+            throw new Error('Validación de cursos fallida');
+          }
+          if (parseInt(horasCurso) <= 0) {
+            $item.find('.curso-horas').addClass('is-invalid');
+            mostrarError('Las horas del curso deben ser mayor a 0', 'contenedorCursos');
+            throw new Error('Validación de cursos fallida');
+          }
+          if (!fechaCurso) {
+            $item.find('.curso-fecha').addClass('is-invalid');
+            mostrarError('Todos los cursos deben tener fecha', 'contenedorCursos');
+            throw new Error('Validación de cursos fallida');
+          }
+
+          const fechaHoy = new Date().toISOString().split('T')[0];
+          if (fechaCurso > fechaHoy) {
+            $item.find('.curso-fecha').addClass('is-invalid');
+            mostrarError('La fecha del curso no puede ser futura', 'contenedorCursos');
+            throw new Error('Validación de cursos fallida');
+          }
+
+          if (!archivoCurso) {
+            $item.find('.curso-archivo').addClass('is-invalid');
+            mostrarError('Todos los cursos deben tener certificado (PDF o imagen)', 'contenedorCursos');
+            throw new Error('Validación de cursos fallida');
+          }
+          
+          contadorCursosValidos++;
+        }
+      });
+    } catch (error) {
+      scrollAlError('contenedorCursos');
+      return;
+    }
+
+    const disponibilidadValidas = ['inmediata', 'part-time', 'full-time', 'por_horas', 'no_disponible'];
+    const disponibilidadValor = $('#disponibilidad').val().trim();
+    
+    if (!disponibilidadValor) {
+      $('#disponibilidad').addClass('is-invalid');
+      mostrarError('Debes seleccionar una opción de disponibilidad', 'disponibilidad');
+      scrollAlError('disponibilidad');
+      return;
+    }
+    
+    if (!disponibilidadValidas.includes(disponibilidadValor)) {
+      $('#disponibilidad').addClass('is-invalid');
+      mostrarError('Disponibilidad seleccionada no es válida', 'disponibilidad');
+      scrollAlError('disponibilidad');
+      return;
+    }
+    
+    // Validar Horario
+    const horariosValidos = ['diurno', 'c_turno', 'nocturno'];
+    const horarioValor = $('#Horario').val().trim();
+    
+    if (!horarioValor) {
+      $('#Horario').addClass('is-invalid');
+      mostrarError('Debes seleccionar un horario', 'Horario');
+      scrollAlError('Horario');
+      return;
+    }
+    
+    if (!horariosValidos.includes(horarioValor)) {
+      $('#Horario').addClass('is-invalid');
+      mostrarError('Horario seleccionado no es válido', 'Horario');
+      scrollAlError('Horario');
+      return;
+    }
+    
+    // Validar Certificado de Título
+    let certNuevo = $('#cert')[0].files[0];
+    if (!certNuevo) {
+      $('#cert').addClass('is-invalid');
+      mostrarError('Debes subir tu Certificado de Título', 'cert');
+      scrollAlError('cert');
+      return;
+    }
+    
+    // Validar que sea formato válido y tamaño
+    if (!esFormatoValidoCertificado(certNuevo.type, certNuevo.name)) {
+      $('#cert').addClass('is-invalid');
+      mostrarError('El certificado debe ser PDF o imagen (JPG, PNG, GIF, WebP, BMP) de máximo 20MB', 'cert');
+      scrollAlError('cert');
+      return;
+    }
+    
+    const datos = {
+      rut: $('#rut').val(),
+      nombre: $('#nombre').val(),
+      apellidoP: $('#apellido_p').val(),
+      apellidoM: $('#apellido_m').val(),
+      fechaNacimiento: fechaNacimientoISO,
+      sexo: $('#sexo').val(),
+      nacionalidad: $('#nacionalidad').val(),
+      
+      correo: $('#correo').val(),
+      telefono: $('#telefono').val(),
+      direccion: $('#direccion').val() || null,
+      comunaid: $('#comunaSelect').val(),
+      profesionid: $('#profesionid').val(),
+      ano_egreso: ano_egreso,
+      disponibilidad: $('#disponibilidad').val(),
+      horario: $('#Horario').val(),
+      fecha_postulacion: new Date().toISOString().split('T')[0]
+    };
+    
+    let formData = new FormData();
+    
+    console.log('DATOS A ENVIAR:', datos);
+    
+    Object.keys(datos).forEach(key => {
+      let valor = datos[key];
+      if (valor !== null && valor !== undefined && valor !== '' && valor !== '0') {
+        formData.append(key, valor);
+      }
+    });
+    
+    console.log('FormData contenido:');
+    for (let pair of formData.entries()) {
+      console.log(pair[0] + ': ' + (typeof pair[1] === 'object' ? pair[1].name : pair[1]));
+    }
+    
+    // CV: Enviar archivo nuevo O ID del anterior si no hay nuevo
+    let cvFile = $('#cv')[0].files[0];
+    if (cvFile) {
+      formData.append('cv', cvFile);
+    } else if (documentosPrevios.cvDocumentoid) {
+      // Si no hay archivo nuevo pero existe CV anterior, reutilizar
+      formData.append('cv_documentoid_anterior', documentosPrevios.cvDocumentoid);
+    }
+    
+    // Certificado de Título: Enviar archivo (es requerido)
+    let certFile = $('#cert')[0].files[0];
+    if (certFile) {
+      formData.append('cert', certFile);
+    }
+    
+    let contadorCursosEnviados = 0;
+    $('#contenedorCursos .curso-item').each(function(index) {
+      let $item = $(this);
+      let nombreCurso = $item.find('.curso-nombre').val().trim();
+      let horasCurso = $item.find('.curso-horas').val().trim();
+      let fechaCurso = $item.find('.curso-fecha').val().trim();
+      let archivoCurso = $item.find('.curso-archivo')[0].files[0];
+
+      if (nombreCurso) {
+        formData.append(`curso_${contadorCursosEnviados}_nombre`, nombreCurso);
+        formData.append(`curso_${contadorCursosEnviados}_horas`, horasCurso);
+        formData.append(`curso_${contadorCursosEnviados}_fecha`, fechaCurso);
+        
+        if (archivoCurso) {
+          formData.append(`curso_${contadorCursosEnviados}_archivo`, archivoCurso);
+        }
+        
+        contadorCursosEnviados++;
+      }
+    });
+    
+    if (contadorCursosEnviados > 0) {
+      formData.append('cursos_count', contadorCursosEnviados);
+    }
+    
+    let otrosFiles = $('#otrosArchivos')[0].files;
+    if (otrosFiles.length > 0) {
+      for (let i = 0; i < otrosFiles.length; i++) {
+        formData.append('otros_archivos[]', otrosFiles[i]);
+      }
+    } else if (documentosPrevios.otrosDocumentoids && documentosPrevios.otrosDocumentoids.length > 0) {
+      documentosPrevios.otrosDocumentoids.forEach((docId) => {
+        formData.append('otros_documentoid_anterior[]', docId);
+      });
+    }
+    
+    $(form).addClass('was-validated');
+    
+    if (submitAttempts >= MAX_ATTEMPTS) {
+      let tiempoEspera = Math.ceil((ATTEMPT_RESET_TIME - (Date.now() - lastAttemptTime)) / 1000 / 60);
+      mostrarError(
+        `Demasiados intentos de envío. Intenta nuevamente en ${tiempoEspera} minuto(s).`,
+        null
+      );
+      $btnSubmit.prop('disabled', false).text('Enviar');
+      return;
+    }
+    
+    $btnSubmit.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>Enviando...');
+
+    formData.append('_token', csrfToken);
+    
+    const submitWithRetry = (attemptNum = 1) => {
+      $.ajax({
+        url: `${API_BASE}/postulacion.php`,
+        type: 'POST',
+        data: formData,
+        dataType: 'json',
+        processData: false,
+        contentType: false,
+        timeout: 30000,
+          success: function(jsonResponse) {
+          if (jsonResponse.status === 'success') {
+            submitAttempts = 0;
+            sessionStorage.removeItem('submitAttempts');
+            sessionStorage.removeItem('lastAttemptTime');
+            
+            $('#resultado').html(
+              '<div class="alert alert-success alert-dismissible fade show" role="alert">' +
+              '<strong>¡Éxito!</strong> ' + jsonResponse.message + ' ' +
+              '<button type="button" class="btn btn-primary btn-sm mt-2" id="btnLimpiar">Limpiar formulario</button>' +
+              '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>' +
+              '</div>'
+            );
+
+            $('#btnLimpiar').on('click', function() {
+              document.getElementById('registroForm').reset();
+              
+              $('input, select').removeClass('is-valid is-invalid file-input-success file-input-error').prop('readonly', false);
+              $('#cvNombre, #otrosNombres').text('').removeClass('text-success text-danger');
+              $('.file-status').hide().removeClass('success error').text('');
+              
+              $btnSubmit.prop('disabled', false).text('Enviar');
+              
+              $('#resultado').html('');
+              $(form).removeClass('was-validated');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+          } else {
+            submitAttempts++;
+            sessionStorage.setItem('submitAttempts', submitAttempts);
+            sessionStorage.setItem('lastAttemptTime', Date.now());
+            
+            mostrarError(jsonResponse.message || 'Error al enviar el formulario', null);
+            $btnSubmit.prop('disabled', false).text('Enviar');
+          }
+
+          $('html, body').animate({ scrollTop: $('#resultado').offset().top - 100 }, 500);
+        },
+        error: function(xhr, status, error) {
+          let mensajeError = 'Error al conectar con el servidor';
+          
+          submitAttempts++;
+          sessionStorage.setItem('submitAttempts', submitAttempts);
+          sessionStorage.setItem('lastAttemptTime', Date.now());
+          
+          if (status === 'timeout') {
+            mensajeError = 'Tiempo de conexión agotado (30s). Verifica tu conexión de red y vuelve a intentar.';
+          } else {
+            try {
+              let errorResponse = JSON.parse(xhr.responseText);
+              mensajeError = errorResponse.message || mensajeError;
+            } catch(e) {
+              mensajeError = xhr.responseText || mensajeError;
+            }
+          }
+
+          const maxRetries = 3;
+          if (attemptNum < maxRetries && status === 'error') {
+            const waitTime = 1000 * attemptNum;
+            mostrarError(
+              `Reintentando envío (intento ${attemptNum} de ${maxRetries})...`,
+              null
+            );
+            
+            setTimeout(() => {
+              submitWithRetry(attemptNum + 1);
+            }, waitTime);
+            return;
+          }
+          
+          mostrarError(mensajeError, null);
+          $btnSubmit.prop('disabled', false).text('Enviar');
+
+          $('html, body').animate({ scrollTop: $('#resultado').offset().top - 100 }, 500);
+        },
+        complete: function() {
+          if ($btnSubmit.prop('disabled')) {
+            $btnSubmit.prop('disabled', false).text('Enviar');
+          }
+        }
+      });
+    };
+    
+    submitWithRetry(1);
+  });
+});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
