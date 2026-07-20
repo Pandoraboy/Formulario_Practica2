@@ -1,345 +1,494 @@
-# Formulario 1 - Sistema de Postulaciones
+<p align="center">
+  <img src="public/assets/img/logo.png" alt="Logo del sistema" width="160">
+</p>
 
-Sistema web completo para gestión de postulaciones con upload de documentos, validación de datos y cascada de ubicación geográfica.
+# Sistema Web de Postulación Laboral
 
-## 🚀 Quick Start
+Aplicación web desarrollada para registrar postulantes, almacenar antecedentes personales y laborales, adjuntar documentación y recuperar información de postulaciones anteriores.
 
-### 1. Clonar el Proyecto
+El proyecto fue construido durante una práctica profesional con foco en la digitalización del proceso de recepción de currículums y antecedentes para Recursos Humanos. La solución integra un frontend dinámico, una API REST en PHP, persistencia MySQL y servicios de exportación y descarga para respaldar o sincronizar la información con otra instalación.
+
+## Estado del proyecto
+
+El repositorio corresponde a una versión funcional utilizada en entorno local con XAMPP. Incluye el código del formulario, la API, el modelo de datos, vistas SQL, documentación técnica y endpoints auxiliares de integración.
+
+Antes de utilizarlo en producción deben revisarse las configuraciones de seguridad, los permisos del servidor, la política de logs, la validación de archivos y el manejo de datos personales.
+
+## Funcionalidades principales
+
+- Registro de datos personales y laborales del postulante.
+- Validación y normalización de RUT chileno.
+- Búsqueda de personas existentes mediante RUT.
+- Recuperación de la última postulación registrada.
+- Precarga y reutilización de antecedentes anteriores.
+- Selección dependiente de región, provincia y comuna.
+- Selección de nivel educacional y profesión relacionada.
+- Registro dinámico de cursos y certificaciones.
+- Carga de CV, certificado de título y documentos adicionales.
+- Administración de disponibilidad y tipo de horario.
+- Persistencia transaccional de personas, postulaciones y documentos.
+- CRUD REST para las entidades principales.
+- Eliminación lógica mediante `deleted_at`.
+- Exportación e importación de datos para procesos de integración.
+- Descarga individual y generación de archivos ZIP con manifiesto.
+- Vistas SQL para consultas, reportes y análisis.
+
+## Arquitectura
+
+```mermaid
+flowchart TD
+    U[Usuario] --> F[Frontend HTML, Bootstrap y JavaScript]
+    F --> R[Rutas REST PHP]
+    R --> C[Controladores]
+    C --> M[Modelos]
+    M --> DB[(MySQL)]
+    C --> FS[Carpeta uploads]
+    API[Endpoints de integración] --> DB
+    API --> FS
+```
+
+La aplicación está organizada por responsabilidades:
+
+| Capa | Responsabilidad |
+|---|---|
+| `public/` | Interfaz, estados del formulario, validaciones y consumo de API |
+| `backend/routes/` | Recepción de solicitudes HTTP y selección de operaciones |
+| `backend/controllers/` | Coordinación de casos de uso, respuestas y transacciones |
+| `backend/models/` | Consultas, validación de persistencia y acceso a MySQL |
+| `backend/services/` | Procesos especializados de descarga y generación de ZIP |
+| `backend/API/` | Estado, exportación, importación y descargas para integración |
+| `database/` | Esquema, índices, vistas y migraciones SQL |
+| `uploads/` | Archivos cargados por los postulantes |
+| `guias/` | Documentación técnica y registros de validación |
+
+## Tecnologías utilizadas
+
+- PHP 8.1 o superior.
+- MySQL o MariaDB con motor InnoDB.
+- Apache HTTP Server.
+- HTML5.
+- CSS3 y Bootstrap 5.
+- JavaScript y jQuery.
+- API REST con respuestas JSON.
+- MySQLi con consultas preparadas.
+- `FormData` para solicitudes multipart y carga de archivos.
+- `ZipArchive` para descargas múltiples.
+
+El proyecto no utiliza Composer ni requiere un proceso de compilación de frontend.
+
+## Modelo de datos
+
+El sistema utiliza nueve tablas principales:
+
+```mermaid
+erDiagram
+    REGION ||--o{ PROVINCIA : contiene
+    PROVINCIA ||--o{ COMUNA : contiene
+    NIVEL_EDUCACIONAL ||--o{ PROFESION : clasifica
+    PERSONA ||--o{ POSTULACION : realiza
+    PERSONA ||--o{ DOCUMENTO : posee
+    CATEGORIA_DOC ||--o{ DOCUMENTO : clasifica
+    COMUNA ||--o{ POSTULACION : ubica
+    NIVEL_EDUCACIONAL ||--o{ POSTULACION : registra
+    PROFESION ||--o{ POSTULACION : registra
+```
+
+| Tabla | Propósito |
+|---|---|
+| `persona` | Identidad y datos personales |
+| `postulacion` | Información laboral asociada a cada postulación |
+| `documento` | Metadatos y rutas de los archivos |
+| `categoria_doc` | Clasificación de documentos |
+| `region` | Catálogo de regiones |
+| `provincia` | Provincias asociadas a una región |
+| `comuna` | Comunas asociadas a una provincia |
+| `nivel_educacional` | Catálogo de niveles educacionales |
+| `profesion` | Profesiones relacionadas con un nivel educacional |
+
+El archivo `database/views.sql` incorpora once vistas orientadas a listados, disponibilidad, ubicación, documentos, cursos, completitud de perfiles y postulaciones recientes.
+
+## Flujo de una postulación
+
+```mermaid
+sequenceDiagram
+    actor Usuario
+    participant Frontend
+    participant API
+    participant MySQL
+    participant Archivos as uploads
+
+    Usuario->>Frontend: Ingresa RUT
+    Frontend->>Frontend: Valida módulo 11
+    Frontend->>API: Consulta persona y última postulación
+    API->>MySQL: Busca datos anteriores
+    MySQL-->>API: Persona, postulación y documentos
+    API-->>Frontend: Respuesta JSON
+    Frontend-->>Usuario: Precarga información disponible
+    Usuario->>Frontend: Completa datos y archivos
+    Frontend->>API: Envía FormData
+    API->>MySQL: Inicia transacción
+    API->>MySQL: Crea o recupera persona
+    API->>MySQL: Registra postulación
+    API->>Archivos: Guarda documentos
+    API->>MySQL: Registra metadatos
+    API->>MySQL: Confirma transacción
+    API-->>Frontend: Resultado de la operación
+```
+
+## Estructura del repositorio
+
+```text
+formulario_1/
+├── backend/
+│   ├── API/
+│   ├── config/
+│   ├── controllers/
+│   ├── models/
+│   ├── routes/
+│   └── services/
+├── cache/
+├── database/
+├── guias/
+├── logs/
+├── public/
+│   ├── assets/
+│   ├── importar_bdd.html
+│   └── index.html
+├── uploads/
+├── .env
+├── .gitignore
+└── README.md
+```
+
+## Requisitos
+
+- Windows, Linux o macOS.
+- Apache 2.4 o superior.
+- PHP 8.1 o superior.
+- MySQL 5.7, MySQL 8 o una versión compatible de MariaDB.
+- Extensiones PHP `mysqli`, `json` y `zip`.
+- Permisos de escritura para `uploads/`, `logs/` y `cache/`.
+
+Para desarrollo local se recomienda XAMPP con Apache configurado en el puerto `8080`, porque esa dirección aparece actualmente en la configuración del frontend.
+
+## Instalación local con XAMPP
+
+### 1. Clonar el repositorio
+
+Ubica el proyecto dentro de la carpeta `htdocs`:
+
 ```bash
-cd /xampp/htdocs
-git clone <repo-url> formulario_1
+cd C:\xampp\htdocs
+git clone <URL_DEL_REPOSITORIO> formulario_1
 cd formulario_1
 ```
 
-### 2. Configurar Ambiente
+En Linux o macOS cambia la ruta por la carpeta pública configurada en Apache.
+
+### 2. Crear la base de datos
+
+Desde phpMyAdmin o el cliente de MySQL:
+
+```sql
+CREATE DATABASE formulario_cvv
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+```
+
+Luego importa los archivos en este orden:
+
+1. `database/script.sql`
+2. `database/idx.sql`
+3. `database/views.sql`
+
+Ejemplo mediante consola:
+
 ```bash
-# Copiar archivo de configuración
-cp .env.example .env
-
-# Editar .env con tus datos de BD (si es diferente a localhost/root)
-nano .env
+mysql -u root -p formulario_cvv < database/script.sql
+mysql -u root -p formulario_cvv < database/idx.sql
+mysql -u root -p formulario_cvv < database/views.sql
 ```
 
-### 3. Base de Datos
-```bash
-# Crear BD y tablas
-mysql -u root -p formulario_1 < database/script.sql
+### 3. Cargar los catálogos
 
-# Importar datos de referencia (regiones, provincias, comunas)
-php backend/scripts/importar_regiones.php
-```
+La aplicación necesita registros en:
 
-### 4. Verificar API
-```bash
-# Test simple - debería retornar 16 regiones en JSON
-curl "http://localhost/formulario_1/backend/api/data?action=regiones"
-```
+- `region`;
+- `provincia`;
+- `comuna`;
+- `nivel_educacional`;
+- `profesion`;
+- `categoria_doc`.
 
-### 5. Abrir en Navegador
-```
-http://localhost/formulario_1/public/index.html
-```
+El repositorio contiene `public/assets/data/regiones.json`, pero no incluye un proceso automático completo para importar la división territorial a MySQL. Estos catálogos deben recuperarse desde un respaldo de la base utilizada durante el desarrollo o cargarse mediante los endpoints CRUD.
 
----
+Consideraciones sobre los SQL auxiliares:
 
-## 📁 Estructura del Proyecto
+- `database/migration_profesiones_nivel.sql` corresponde a una base antigua donde `profesion` todavía no tenía `nivel_eid`; no debe ejecutarse sobre una instalación nueva creada con `script.sql`.
+- `database/add_horario_to_postulacion.sql` solo debe utilizarse cuando una base anterior no tenga la columna `horario`.
+- `database/seed_data.sql` conserva inserts antiguos de profesiones sin `nivel_eid`; debe corregirse antes de ejecutarlo sobre el esquema actual.
 
-```
-formulario_1/
-├── .env                          # Configuración (no commitear!)
-├── .env.example                  # Plantilla de configuración
-├── .gitignore                    # Git ignore rules
-├── SETUP.md                      # Guía de setup detallada
-├── BACKEND_STATUS.md             # Estado del backend
-├── README.md                     # Este archivo
-│
-├── backend/
-│   ├── .htaccess                 # URL rewriting & CORS
-│   ├── config/
-│   │   ├── configDB.php          # Conexión a BD (usa .env)
-│   │   └── env.php               # Parser de .env
-│   ├── controllers/              # Lógica de negocio (9 controllers)
-│   ├── models/                   # Acceso a datos (9 models)
-│   ├── routes/                   # Endpoints REST (10 routes)
-│   ├── scripts/
-│   │   └── importar_regiones.php # Script de importación de datos
-│   ├── API/
-│   │   └── router.php            # CORS centralizado
-│   └── API_DOCUMENTATION.md      # Documentación de API
-│
-├── database/
-│   └── script.sql                # Schema y datos iniciales
-│
-├── public/
-│   ├── index.html                # Frontend principal
-│   └── assets/
-│       ├── css/                  # Estilos
-│       ├── js/
-│       │   └── api-config.js     # jQuery helpers de API
-│       ├── img/                  # Imágenes
-│       └── data/
-│           └── regiones.json     # Datos geográficos
-│
-├── uploads/                      # Almacenamiento de documentos
-└── guias/                        # Documentación adicional
-```
+### 4. Crear el archivo `.env`
 
----
+Crea `.env` en la raíz del proyecto. No publiques este archivo ni uses credenciales reales en el repositorio.
 
-## 🔧 Configuración
-
-### Variables de Ambiente (.env)
-
-**Base de Datos:**
 ```env
+APP_ENV=development
+APP_NAME="Formulario de Postulaciones"
+APP_DEBUG=true
+APP_TIMEZONE=America/Santiago
+APP_URL=http://localhost:8080/formulario_1
+
 DB_HOST=localhost
 DB_PORT=3306
-DB_NAME=formulario_1
+DB_NAME=formulario_cvv
 DB_USER=root
 DB_PASS=
 DB_CHARSET=utf8mb4
-```
+DB_COLLATION=utf8mb4_unicode_ci
 
-**API:**
-```env
-APP_URL=http://localhost/formulario_1
-API_BASE_URL=http://localhost/formulario_1/backend/api
-UPLOAD_PATH=/formulario_1/uploads
+API_BASE_URL=http://localhost:8080/formulario_1/backend/routes
+API_PATH=/backend/routes
+API_VERSION=v1
+
+UPLOAD_PATH=/uploads
 UPLOAD_MAX_SIZE=20971520
-```
+UPLOAD_ALLOWED_EXTENSIONS=pdf,doc,docx,jpg,jpeg,png,xlsx,xls
 
-**Seguridad:**
-```env
-CORS_ENABLED=true
-CORS_ALLOWED_ORIGINS=*
-FILE_UPLOAD_VALIDATION=true
+EXPORT_TOKEN=REEMPLAZAR_POR_UN_TOKEN_SEGURO
+
 RUT_VALIDATION_ENABLED=true
+EMAIL_VALIDATION_ENABLED=true
+CORS_ENABLED=true
+
+LOG_LEVEL=debug
+LOG_PATH=/logs
+LOG_TO_FILE=true
 ```
 
-Más variables en `.env.example`
+### 5. Verificar las URL del frontend
 
----
+La base de la API está definida directamente en:
 
-## 📚 API Endpoints
+- `public/index.html`;
+- `public/assets/js/api-config.js`.
 
-### Base URL
-```
-http://localhost/formulario_1/backend/api
-```
+La versión revisada utiliza:
 
-### Endpoint de Datos (GET)
-```
-GET /data?action=regiones              # Todas las regiones
-GET /data?action=provincias&regionid=1 # Provincias de región
-GET /data?action=comunas&provinciaid=1 # Comunas de provincia
-GET /data?action=niveles               # Niveles educacionales
-GET /data?action=profesiones           # Profesiones
-GET /data?action=categorias            # Categorías de documentos
+```text
+http://localhost:8080/formulario_1/backend/routes
 ```
 
-### Endpoint de Personas (CRUD)
-```
-GET     /persona                       # Listar todas
-GET     /persona?id=1                  # Por ID
-GET     /persona?rut=12345678-9        # Por RUT
-POST    /persona                       # Crear
-PUT     /persona                       # Actualizar
-DELETE  /persona?id=1                  # Eliminar (soft delete)
-```
+Si Apache utiliza otro puerto, dominio o nombre de carpeta, modifica ambas referencias antes de probar el formulario.
 
-### Endpoint de Postulaciones (CRUD + Upload)
-```
-GET     /postulacion                   # Listar todas
-GET     /postulacion?id=1              # Por ID
-POST    /postulacion                   # Crear + upload documentos
-PUT     /postulacion                   # Actualizar
-DELETE  /postulacion?id=1              # Eliminar
+### 6. Verificar permisos
+
+Apache necesita escribir en:
+
+```text
+uploads/
+logs/
+cache/
 ```
 
-### Otros Endpoints
-```
-/documento          # CRUD de documentos
-/region             # CRUD de regiones
-/provincia          # CRUD de provincias
-/comuna             # CRUD de comunas
-/profesion          # CRUD de profesiones
-/nivelEducacional   # CRUD de niveles educacionales
-/categoriaDocumento # CRUD de categorías
-```
+En Linux puede utilizarse una configuración equivalente a:
 
-Ver `backend/API_DOCUMENTATION.md` para ejemplos completos.
-
----
-
-## 🎯 Flujo de Postulación
-
-1. **Persona** - Crear o verificar existencia
-   ```bash
-   POST /persona { rut, nombre, apellido_p, ... }
-   → personaid: 1
-   ```
-
-2. **Postulación** - Crear aplicación con metadata
-   ```bash
-   POST /postulacion { personaid, comunaid, nivel_eid, ... }
-   → postulacionid: 1
-   ```
-
-3. **Documentos** - Upload en 3 categorías:
-   - **CV** (cat_id=1): Upload único
-   - **Cursos** (cat_id=2): Múltiples con metadata (fecha, horas)
-   - **Otros** (cat_id=3): Múltiples documentos
-
----
-
-## 🔐 Seguridad
-
-### Input Validation
-- ✅ RUT: Validación módulo 11 (búsqueda)
-- ✅ Email: Validación FILTER_VALIDATE_EMAIL
-- ✅ Año Egreso: Rango 1900 - año actual
-- ✅ Disponibilidad: ENUM validado
-
-### File Upload
-- ✅ Extensiones whitelist: pdf, doc, docx, jpg, jpeg, png, xlsx, xls
-- ✅ Tamaño máximo: 20MB
-- ✅ Validación de tipo MIME
-- ✅ Almacenamiento en /uploads
-
-### Database
-- ✅ Prepared Statements (MySQLi)
-- ✅ SQL Injection Prevention
-- ✅ Transacciones para integridad
-- ✅ Soft Delete Pattern
-
-### API
-- ✅ CORS Headers configurados
-- ✅ Content-Type: application/json
-- ✅ HTTP Status codes correctos
-- ✅ Error handling robusto
-
----
-
-## 🚀 Deployment
-
-### Checklist Pre-Production
-- [ ] Cambiar `APP_ENV` a `production`
-- [ ] Cambiar `APP_DEBUG` a `false`
-- [ ] Configurar credenciales BD reales en `.env`
-- [ ] Establecer `CORS_ALLOWED_ORIGINS` a dominios específicos
-- [ ] Habilitar HTTPS (cambiar API_BASE_URL a https://)
-- [ ] Configurar logs en location accesible
-- [ ] Verificar permisos de carpetas (uploads, logs)
-- [ ] Backup automático de BD
-- [ ] Monitorear error.log
-
-### Servidor Requerimientos
-- Apache 2.4+ con `mod_rewrite` habilitado
-- PHP 7.4+
-- MySQL 5.7+
-- OpenSSL para HTTPS
-
----
-
-## 📖 Documentación Adicional
-
-| Archivo | Descripción |
-|---------|------------|
-| `SETUP.md` | Guía completa de setup paso a paso |
-| `BACKEND_STATUS.md` | Estado actual del backend (100% listo) |
-| `backend/API_DOCUMENTATION.md` | Referencia completa de API |
-| `guias/GUIA_CRUD_ENTIDADES.md` | Patrones de CRUD |
-| `guias/PATRON_MODELOS.md` | Arquitectura de modelos |
-
----
-
-## 🐛 Troubleshooting
-
-### API returns 404
-**Causa:** `.htaccess` no está funcionando
 ```bash
-# Verificar mod_rewrite está habilitado
-a2enmod rewrite
-systemctl restart apache2
-
-# O en XAMPP: habilitar en httpd.conf
+sudo chown -R www-data:www-data uploads logs cache
+sudo chmod -R 775 uploads logs cache
 ```
 
-### Error de conexión a BD
-**Causa:** Credenciales incorrectas en `.env`
+### 7. Iniciar la aplicación
+
+Inicia Apache y MySQL. Después abre:
+
+```text
+http://localhost:8080/formulario_1/public/index.html
+```
+
+Prueba rápida del catálogo de regiones:
+
 ```bash
-# Verificar BD existe y credenciales son correctas
-mysql -u root -p formulario_1 -e "SELECT 1;"
+curl "http://localhost:8080/formulario_1/backend/routes/region.php"
 ```
 
-### Upload de archivos no funciona
-**Causa:** Permisos incorrectos en /uploads
+Prueba de conexión a MySQL:
+
+```text
+http://localhost:8080/formulario_1/backend/config/testConnection.php
+```
+
+## API REST
+
+### Recursos principales
+
+La ruta base utilizada en desarrollo es:
+
+```text
+http://localhost:8080/formulario_1/backend/routes
+```
+
+| Recurso | Endpoint | Métodos |
+|---|---|---|
+| Personas | `/persona.php` | `GET`, `POST`, `PUT`, `DELETE` |
+| Postulaciones | `/postulacion.php` | `GET`, `POST`, `PUT`, `DELETE` |
+| Documentos | `/documento.php` | `GET`, `POST`, `PUT`, `DELETE` |
+| Regiones | `/region.php` | `GET`, `POST`, `PUT`, `DELETE` |
+| Provincias | `/provincia.php` | `GET`, `POST`, `PUT`, `DELETE` |
+| Comunas | `/comuna.php` | `GET`, `POST`, `PUT`, `DELETE` |
+| Niveles educacionales | `/nivelEducacional.php` | `GET`, `POST`, `PUT`, `DELETE` |
+| Profesiones | `/profesion.php` | `GET`, `POST`, `PUT`, `DELETE` |
+| Categorías documentales | `/categoriaDocumento.php` | `GET`, `POST`, `PUT`, `DELETE` |
+| Catálogos agrupados | `/data.php` | `GET` |
+
+### Consultas frecuentes
+
+```http
+GET /backend/routes/persona.php?rut=12345678-9
+GET /backend/routes/persona.php?id=1
+GET /backend/routes/postulacion.php?personaid=1
+GET /backend/routes/provincia.php?regionid=8
+GET /backend/routes/comuna.php?provinciaid=81
+GET /backend/routes/profesion.php?nivel_eid=3
+GET /backend/routes/data.php?action=regiones
+GET /backend/routes/data.php?action=provincias&regionid=8
+GET /backend/routes/data.php?action=comunas&provinciaid=81
+```
+
+Los endpoints aceptan y devuelven JSON, salvo la creación de postulaciones con documentos, que utiliza `multipart/form-data`.
+
+## Endpoints de integración y respaldo
+
+Los endpoints auxiliares se encuentran en `backend/API/`.
+
+| Archivo | Finalidad |
+|---|---|
+| `estado.php` | Verificar base de datos, directorio de archivos y capacidades del origen |
+| `exportar_bd.php` | Exportar tablas permitidas en formato JSON |
+| `importar_bdd.php` | Importar registros mediante una operación transaccional |
+| `descargar.php` | Descargar un documento individual |
+| `descargar_rango.php` | Generar un ZIP para un rango de documentos |
+| `descargar_todo.php` | Generar un ZIP completo para respaldo o migración |
+| `descargafinal.php` | Punto de entrada unificado mediante `DescargaService` |
+
+Estos endpoints utilizan tokens. En una instalación nueva deben configurarse mediante variables de entorno y reemplazarse los valores de desarrollo que permanezcan escritos directamente en el código.
+
+Ejemplo conceptual:
+
 ```bash
-chmod 755 /xampp/htdocs/formulario_1/uploads
+curl -H "X-Export-Token: TOKEN_SEGURO" \
+  "http://localhost:8080/formulario_1/backend/API/exportar_bd.php?tablas=persona,postulacion"
 ```
 
-### CORS error en console
-**Causa:** Headers no se envían
-```bash
-# Verificar contenido de .htaccess
-cat backend/.htaccess | grep "Access-Control"
-```
+## Validaciones implementadas
 
----
+### Datos
 
-## 💾 Backup & Restore
+- RUT chileno mediante módulo 11.
+- Normalización del RUT antes de buscar o guardar.
+- Correo mediante `FILTER_VALIDATE_EMAIL`.
+- Validación de nombres y campos requeridos.
+- Valores permitidos para disponibilidad y horario.
+- Año de egreso dentro de un rango válido.
+- Existencia de referencias antes de crear una postulación.
 
-### Backup
-```bash
-# BD
-mysqldump -u root -p formulario_1 > backup_$(date +%Y%m%d).sql
+### Persistencia
 
-# Archivos subidos
-tar czf uploads_backup_$(date +%Y%m%d).tar.gz uploads/
-```
+- Consultas preparadas para operaciones parametrizadas.
+- Transacciones en procesos que modifican varias entidades.
+- Claves foráneas en MySQL.
+- RUT único en `persona`.
+- Eliminación lógica en las entidades principales.
+- Índices simples y compuestos para consultas habituales.
 
-### Restore
-```bash
-# BD
-mysql -u root -p formulario_1 < backup_20240101.sql
+### Archivos
 
-# Archivos
-tar xzf uploads_backup_20240101.tar.gz
-```
+- Tamaño máximo configurable, con valor de desarrollo de 20 MB.
+- Lista de extensiones permitidas.
+- Nombres físicos únicos.
+- Verificación de existencia y lectura durante las descargas.
+- Restricción de rutas al directorio permitido.
+- Sanitización del nombre entregado al usuario.
+- Manifiestos para descargas múltiples.
 
----
+## Documentación incluida
 
-## 📝 Licencia
+La carpeta `guias/` contiene material complementario:
 
-Proyecto privado. Uso autorizado solo para usuarios listados.
+| Documento | Contenido |
+|---|---|
+| `API_DOCUMENTATION.md` | Referencia de endpoints y ejemplos |
+| `ENDPOINTS_REFERENCE.md` | Resumen operativo de rutas |
+| `FLUJO_COMPLETO_APP.md` | Flujo general de la aplicación |
+| `FLUJO_BUSQUEDA_RUT_FINAL.md` | Recuperación de postulaciones anteriores |
+| `FLUJO_CERTIFICADO_TITULO.md` | Manejo del certificado de título |
+| `FLUJO_DATOS_NORMALIZADO.md` | Relación entre datos y entidades |
+| `GUIA_CRUD_ENTIDADES.md` | Operaciones CRUD por recurso |
+| `PATRON_MODELOS.md` | Organización de los modelos PHP |
+| `TESTING_VALIDATION_COMPLETE.md` | Registro de validaciones ejecutadas durante el desarrollo |
 
----
+Algunas guías reflejan etapas anteriores del proyecto. Para confirmar una ruta o comportamiento debe priorizarse el código actual.
 
-## 👥 Contacto & Support
+## Seguridad y privacidad
 
-Para errores o preguntas:
-1. Revisar logs: `tail -f logs/error.log`
-2. Revisar console en DevTools (F12)
-3. Ver `SETUP.md` troubleshooting section
-4. Contactar al administrador
+Este sistema procesa información personal y documentos laborales. Para trabajar con el repositorio:
 
----
+- no subir `.env`;
+- no publicar archivos reales de `uploads/`;
+- no almacenar respaldos con datos personales en Git;
+- sustituir los tokens utilizados durante el desarrollo;
+- restringir CORS a los dominios autorizados;
+- desactivar `APP_DEBUG` fuera del entorno local;
+- evitar registrar RUT, correo, teléfono, dirección o cuerpos completos de formularios;
+- aplicar HTTPS en producción;
+- limitar el acceso a los endpoints de exportación, importación y descarga;
+- definir una política de conservación y eliminación de documentos.
 
-## ✅ Checklist Final
+El archivo `.gitignore` ya excluye `.env`, logs, cache y nuevos archivos de `uploads/`. Si esos elementos fueron agregados anteriormente al historial, deben retirarse también del índice de Git.
 
-Antes de usar en producción:
-- [ ] BD creada y tablas importadas
-- [ ] Datos de referencia importados (regiones, etc.)
-- [ ] .env configurado con credenciales correctas
-- [ ] API endpoints responden (test con curl)
-- [ ] Frontend carga en navegador
-- [ ] Dropdowns se cargan correctamente
-- [ ] POST de formulario funciona
-- [ ] Upload de archivos funciona
-- [ ] Logs se escriben correctamente
+## Limitaciones conocidas
 
----
+- La URL de la API está escrita directamente en dos archivos del frontend.
+- El repositorio no incluye un `.env.example` listo para copiar.
+- No existe un instalador automático para cargar todos los catálogos territoriales.
+- `seed_data.sql` utiliza una versión anterior del esquema de profesiones.
+- La validación backend de archivos se basa en tamaño y extensión; falta reforzarla mediante verificación MIME real.
+- El token del formulario valida formato y antigüedad, pero no equivale a una protección CSRF asociada a sesión.
+- La reutilización de documentos conserva referencias al mismo archivo físico; la eliminación debe considerar cuántos registros utilizan esa ruta.
+- Algunos endpoints conservan tokens o direcciones de desarrollo escritos directamente en el código.
+- Los logs de depuración deben reducirse antes de procesar datos reales.
+- El proyecto no incluye una suite automatizada ejecutable desde una única orden.
 
-**Status:** ✅ READY FOR DEPLOYMENT
+Estas observaciones forman parte de la deuda técnica identificada para una futura versión de producción.
 
-Proyecto completamente funcional. Solo requiere setup de BD e importación de datos.
+## Mejoras recomendadas
+
+1. Centralizar todas las URL y tokens en configuración.
+2. Incorporar `.env.example` sin credenciales.
+3. Crear un instalador o migraciones versionadas para la base de datos.
+4. Corregir y unificar los datos iniciales.
+5. Agregar validación MIME mediante `finfo`.
+6. Implementar CSRF vinculado a sesión.
+7. Incorporar autenticación y autorización para operaciones administrativas.
+8. Separar los documentos por postulación o implementar conteo de referencias.
+9. Estandarizar logs sin información personal.
+10. Agregar pruebas automatizadas de modelos, controladores y endpoints.
+
+## Uso académico
+
+Este repositorio documenta el desarrollo de una solución realizada durante una práctica profesional. Su estructura permite evidenciar trabajo en:
+
+- modelado relacional;
+- MySQL e integridad referencial;
+- frontend dinámico;
+- validación de formularios;
+- APIs REST en PHP;
+- manejo de archivos;
+- transacciones;
+- reutilización de antecedentes;
+- exportación e importación de información;
+- preparación de integraciones entre sistemas.
+
+## Licencia
+
+El repositorio no declara actualmente una licencia de software. Su uso, modificación o redistribución debe acordarse con el propietario del proyecto y con la institución para la cual fue desarrollado.
